@@ -1,4 +1,4 @@
-# Savriyaji Dham 3D Experience
+# Sanwaria Seth Dham 3D Experience
 
 Explore Sanwaliya Seth Temple in Mandphiya, Rajasthan. [Current public visit](https://sanwaliya-explorer.ng241.chatgpt.site/)
 
@@ -16,9 +16,9 @@ Open this folder in Claude Code or a terminal. Run `python3 -m http.server 8080 
 
 ## GitHub and Cloudflare Pages
 
-Use Gupta2495/Savriyaji-Dham-3D-Experience as the source. To publish an extracted ZIP from a Mac with the GitHub CLI authenticated, run `bash scripts/publish.sh`. Existing clones can use ordinary Git pushes.
+Use Gupta2495/SanwariaSethDham-3D-Experience as the source. To publish an extracted ZIP from a Mac with the GitHub CLI authenticated, run `bash scripts/publish.sh`. Existing clones can use ordinary Git pushes.
 
-In Cloudflare Workers & Pages create a Pages project with Git integration. Authorize only this repository, select main, framework None, leave the build command empty, set the output directory to web and leave the root at the repository root. Suggested project name is savriyaji-dham-3d-experience. Set build watch paths to web/* to skip artwork-only changes. Use branch previews for review. Test the assigned pages.dev URL in a signed-out browser, including /#rear-gallery, Darshan, day/night, map search and walking. Keep the original hosting until the new deployment is verified.
+In Cloudflare Workers & Pages create a Pages project with Git integration. Authorize only this repository, select main, framework None, leave the build command empty, set the output directory to web and leave the root at the repository root. Suggested project name is sanwariasethdham-3d-experience. Set build watch paths to web/* to skip artwork-only changes. Use branch previews for review. Test the assigned pages.dev URL in a signed-out browser, including /#rear-gallery, Darshan, day/night, map search and walking. Keep the original hosting until the new deployment is verified.
 
 ## Credits
 
