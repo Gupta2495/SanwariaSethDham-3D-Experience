@@ -1,0 +1,9 @@
+Mandphiya / Phase 1 input data only
+GeoJSON uses longitude, latitude in WGS84. The first polygon is the approximate 1.5 km study square, not a property boundary. Node 14094093001 is the origin. Node 14094087801 is Bhakt Meera Bai Circle. Parking is way 1228404879.
+DXF contains only 2D road centrelines in absolute UTM 43N metres (EPSG:32643). No elevation or road widths inferred. Verify placement before use. No Forma import performed.
+14 highway ways, no building tags in source. Do not treat residential land use as a footprint.
+© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
+https://api.openstreetmap.org/api/0.6/map?bbox=74.3941,24.6543,74.4092,24.6681
+R18 road extract © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
+https://api.openstreetmap.org/api/0.6/map?bbox=74.3867,24.6476,74.4166,24.6748
+19 ways, 3 km square clip. Local lanes are separate visual approximations.

@@ -1,0 +1,9 @@
+.DS_Store
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
+__pycache__/
+*.blend[0-9]*
+*.zip
+.claude/settings.local.json

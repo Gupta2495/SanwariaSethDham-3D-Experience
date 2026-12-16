@@ -1,0 +1,7 @@
+Poly Haven materials · CC0
+https://polyhaven.com/license
+Sandstone Blocks 04 — https://polyhaven.com/a/sandstone_blocks_04
+Marble 01 — https://polyhaven.com/a/marble_01
+Grass Ground — https://polyhaven.com/a/grass_ground
+1K diffuse, roughness and OpenGL normal maps from the Poly Haven API.
+These are visual approximations, tinted to suit the temple references.

@@ -1,0 +1,39 @@
+21 connected perimeter and return roof plates; 21 touching pairs.
+Only box envelopes included. This does not verify public access or structural support.
+SLong SBack
+SLong SShoulder
+SLong SCross
+SLong STurn
+SBack RearLintel
+SShoulder SNeck
+SNeck SArm
+SArm SPorch
+STurn SReturn
+STurn East
+NLong NBack
+NLong NShoulder
+NLong NCross
+NLong NTurn
+NBack RearLintel
+NShoulder NNeck
+NNeck NArm
+NArm NPorch
+NTurn NReturn
+NTurn East
+East EastLip
+Verified all 21 roof envelopes on exported OBJ, 1 mm numerical tolerance.
+Hall column vertices inside arm -1 ['arch117', 'arch129', 'stone125']
+Hall column vertices inside arm 1 ['arch123', 'arch135', 'stone131']
+0 5 ['grille2394', 'grille2411', 'grille2430', 'grille2433', 'grille2434']
+8 0 []
+-8 0 []
+GLB verified: 21 gallery spans agree with OBJ within 1 mm.
+Gate side -1 pier, passage lintel, cornice and wing overlap in OBJ.
+Gate side 1 pier, passage lintel, cornice and wing overlap in OBJ.
+temple.glb 940 Maximum gate bounds discrepancy (m) 0.003298332199989318
+entrance.glb 940 Maximum gate bounds discrepancy (m) 0.0007493980940296296
+Stair flight -8 ten connected levels from apron to deck
+Stair flight 0 ten connected levels from apron to deck
+Stair flight 8 ten connected levels from apron to deck
+Ramp -1 matches upper, intermediate and lower levels
+Ramp 1 matches upper, intermediate and lower levels

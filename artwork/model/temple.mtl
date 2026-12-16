@@ -1,0 +1,151 @@
+newmtl stone 
+Kd 0.7226724536002546 0.4313402138074096 0.28445206156002445
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl arch 
+Kd 0.7592995506950911 0.4704402453042184 0.31118049905798434
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl rib 
+Kd 0.4647411349738896 0.20471011883667684 0.12752977781342206
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl gold 
+Kd 0.8912620368134188 0.49361620131107364 0.03287591694838383
+newmtl brass 
+Kd 0.49361620131107364 0.19397216704809314 0.00775102739766061
+newmtl silver 
+Kd 0.6120655998656237 0.6387794556508168 0.6661169687758508
+newmtl fabric 
+Kd 0.05284162552287903 0.010397802292555288 0.2195197180748679
+newmtl ivory 
+Kd 0.8831797376727453 0.744530171266715 0.5668097348966382
+newmtl marble 
+Kd 0.8591735696585323 0.8199637053235279 0.7372047873606051
+map_Kd pbr/marble_01_Diffuse.jpg
+map_Pr pbr/marble_01_Rough.jpg
+norm pbr/marble_01_nor_gl.jpg
+newmtl inlay 
+Kd 0.07592611945626479 0.013473396940142641 0.025371276904734584
+newmtl rose 
+Kd 0.41514809165590655 0.06003160713631323 0.06003160713631323
+newmtl leaf 
+Kd 0.03155139140022645 0.11129941482466024 0.030256518852388652
+map_Kd lawn.png
+newmtl garden 
+Kd 0.13609854973720245 0.2388279842720483 0.03287591694838383
+map_Kd pbr/grass_ground_Diffuse.jpg
+map_Pr pbr/grass_ground_Rough.jpg
+norm pbr/grass_ground_nor_gl.jpg
+newmtl tile 
+Kd 0.6870308121546249 0.5924380303208466 0.4819522370506978
+map_Kd pbr/marble_01_Diffuse.jpg
+map_Pr pbr/marble_01_Rough.jpg
+norm pbr/marble_01_nor_gl.jpg
+newmtl pot 
+Kd 0.42590528570714575 0.07176144884623908 0.027755279978126032
+newmtl rail 
+Kd 0.23489525921588023 0.25084023643640047 0.2549158565663851
+newmtl wood 
+Kd 0.08021925873621505 0.027755279978126032 0.018912983423721504
+newmtl bark 
+Kd 0.18014428915439032 0.06381487094867724 0.0370285141619602
+newmtl plinth 
+Kd 0.7969165429079781 0.5604991522043282 0.40982573843632336
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl flag 
+Kd 1.0 0.19397216704809314 0.009696328701658229
+newmtl court 
+Kd 0.5924380303208466 0.5174013674966733 0.4045408225679618
+map_Kd pbr/marble_01_Diffuse.jpg
+map_Pr pbr/marble_01_Rough.jpg
+norm pbr/marble_01_nor_gl.jpg
+newmtl grille 
+Kd 0.6661169687758508 0.37867625092984036 0.05459227728176034
+newmtl vip 
+Kd 0.6120655998656237 0.4590798924241601 0.2888159727972186
+newmtl context 
+Kd 0.5668097348966382 0.49361620131107364 0.38891025653905886
+newmtl screen 
+Kd 0.1332085131842997 0.07805658995810189 0.06190747560545576
+newmtl walk 
+Kd 0.267358060183772 0.3066347662031576 0.2888159727972186
+newmtl apron 
+Kd 0.6253447208024265 0.5417983559501369 0.4368127538003594
+newmtl cover 
+Kd 0.6661169687758508 0.48776520187781053 0.3297290329675149
+newmtl roundroof 
+Kd 1.0 0.7518950805830509 0.4478708418004099
+newmtl paving 
+Kd 0.7082977936560323 0.598941789493296 0.4995052766030301
+newmtl threshold 
+Kd 0.5731588750675233 0.4761772653974402 0.35374090009662945
+newmtl sand 
+Kd 0.6253447208024265 0.30212549635885283 0.1572807278900734
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl trim 
+Kd 0.8671355375209048 0.5417983559501369 0.31118049905798434
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl boss 
+Kd 0.7667436168621613 0.42050792616758714 0.2388279842720483
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl joint 
+Kd 0.24279635325400195 0.09868919754109445 0.05818717747368544
+newmtl terrace 
+Kd 0.3203815487918104 0.25084023643640047 0.20109572962134564
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl dry 
+Kd 0.39929329990267437 0.31118049905798434 0.1247409453870513
+map_Kd pbr/grass_ground_Diffuse.jpg
+map_Pr pbr/grass_ground_Rough.jpg
+norm pbr/grass_ground_nor_gl.jpg
+newmtl olive 
+Kd 0.1332085131842997 0.2715774154383751 0.03994717100152558
+map_Kd pbr/grass_ground_Diffuse.jpg
+map_Pr pbr/grass_ground_Rough.jpg
+norm pbr/grass_ground_nor_gl.jpg
+newmtl juniper 
+Kd 0.051122050056493396 0.1390224537347025 0.016988052089250045
+map_Kd lawn.png
+newmtl canopy 
+Kd 0.015175238159625197 0.07592611945626479 0.012663720031582098
+map_Kd lawn.png
+newmtl check 
+Kd 0.5604991522043282 0.3392233349353267 0.23099812432326744
+map_Kd pbr/marble_01_Diffuse.jpg
+map_Pr pbr/marble_01_Rough.jpg
+norm pbr/marble_01_nor_gl.jpg
+newmtl link 
+Kd 0.3203815487918104 0.27583283346124515 0.2195197180748679
+map_Kd pbr/sandstone_blocks_04_Diffuse.jpg
+map_Pr pbr/sandstone_blocks_04_Rough.jpg
+norm pbr/sandstone_blocks_04_nor_gl.jpg
+newmtl murti 
+Kd 1.0 1.0 1.0
+map_Kd ../renders/darshan.png
+map_d -imfchan a ../renders/darshan.png
+newmtl edge 
+Kd 0.744530171266715 0.42590528570714575 0.051122050056493396
+newmtl paper 
+Kd 1.0 0.7742273142184416 0.48776520187781053
+newmtl ink 
+Kd 0.4704402453042184 0.1332085131842997 0.051122050056493396
+newmtl ochre 
+Kd 0.8045591138945669 0.36360389792055325 0.11657577617857154
+newmtl fold 
+Kd 1.0 0.8831797376727453 0.6455552724449345
+newmtl shade 
+Kd 0.4761772653974402 0.23489525921588023 0.15105804687051058
