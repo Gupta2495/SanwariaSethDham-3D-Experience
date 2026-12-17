@@ -1,6 +1,6 @@
 # Sanwaria Seth Dham 3D Experience
 
-Explore Sanwaliya Seth Temple in Mandphiya, Rajasthan. [Current public visit](https://sanwaliya-explorer.ng241.chatgpt.site/)
+Explore Sanwaliya Seth Temple in Mandphiya, Rajasthan. [Original hosted version](https://sanwaliya-explorer.ng241.chatgpt.site/)
 
 ## Run locally
 
@@ -14,7 +14,13 @@ Open this folder in Claude Code or a terminal. Run `python3 -m http.server 8080 
 - `docs/model-history.md` records earlier design stages. Some scripts expect intermediate builds or installed authoring tools. They are not required to serve the current scene.
 - `npm test` uses Node 22+ with no installed dependencies. It checks the map and simulates visitor routes using the actual GLB with mocked browser APIs. Test graphics separately on a WebGL device.
 
-## GitHub and Cloudflare Pages
+## Production deployment
+
+[Open the Cloudflare site](https://sanwariasethdham-3d-experience.gupta-nikhilesh24.workers.dev/)
+
+The Cloudflare Worker serves files from the public GitHub main branch under web/. Push site updates to main. Cloudflare caches files for five minutes and GitHub can add propagation time. There is no Pages build. Keep the repository public. To change the Worker itself, deploy cloudflare/worker.js separately to sanwariasethdham-3d-experience.
+
+## Optional migration to Cloudflare Pages
 
 Use Gupta2495/SanwariaSethDham-3D-Experience as the source. To publish an extracted ZIP from a Mac with the GitHub CLI authenticated, run `bash scripts/publish.sh`. Existing clones can use ordinary Git pushes.
 
