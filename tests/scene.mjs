@@ -24,9 +24,13 @@ let code=['destinations.js','collision.js','fleet.js','gallery.js','paths.js','f
 const setupMap=()=>{}
 eval(code.replace('function walking(', 'function walking(').replace('const $=id=>','const allowed=accessible,floor=elevation;const $=id=>')+`;
 const allowed=accessible,floor=elevation
-setTimeout(()=>{
+const deadline=performance.now()+30000
+function checkScene(){
+ if(!gate||!byId("load").hidden||Object.keys(layerMeshes).length!==5){
+  if(performance.now()>deadline)throw Error("Model or scene layers did not load within 30 seconds")
+  return setTimeout(checkScene,50)
+ }
 for(const k of [-1,1]){for(let x=104;x<=128;x++)for(let y=38;y<54;y++)if(freeStep(x,k*y)||allowed(x,k*y))throw Error('annex');for(let x=101;x<=128;x++)if(!allowed(x,k*34))throw Error('turn '+x)}
- if(!gate||!byId('load').hidden||Object.keys(layerMeshes).length!==5)throw Error('model')
  console.log('metal',mats.innergold.color.getHexString(),mats.innersilver.color.getHexString(),mats.innerbrass.color.getHexString())
  console.log('palette',mats.garden.color.getHexString(),mats.dry.color.getHexString(),mats.stone.color.getHexString(),mats.finial.color.getHexString())
  s.updateMatrixWorld(true)
@@ -78,4 +82,5 @@ if(bad.length)throw Error(k,y,bad.slice(0,24),bad.length)
  for(const [x,y] of [[146,2.55],[113,43],[125,-50],[43,53.04]])if(freeStep(x,y))throw Error('free collision')
  byId('return').onclick();if(!gate.visible||stroll.man.visible)throw Error('return')
  console.log('OK')
-},1600)`)
+}
+checkScene()`)
