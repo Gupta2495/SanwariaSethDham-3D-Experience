@@ -16,8 +16,8 @@ function Option(text,value){this.text=text;this.value=value}
 const history={},window={addEventListener(t,f){(listeners[t]??=[]).push(f)},fallback(e){throw e}},location={hash:''}
 const fetch=async path=>({json:()=>JSON.parse(fs.readFileSync(path.split('?')[0]))})
 const fields={}
-function elem(){return {clientWidth:1280,clientHeight:800,add(o){this.value??=o.value},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},style:{}}}
-const cv={getContext:()=>new Proxy({},{get:()=>()=>{}}),cloneNode:()=>cv};const document={createElement:()=>cv,querySelector:elem,querySelectorAll:()=>[],getElementById:k=>fields[k]??=elem(),body:elem()}
+function elem(){return {clientWidth:1280,clientHeight:800,get firstElementChild(){return this._k??=elem()},offsetWidth:40,getBoundingClientRect:()=>({left:0,top:0,width:140,height:140}),setPointerCapture(){},add(o){this.value??=o.value},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},style:{}}}
+const cv={getContext:()=>new Proxy({},{get:()=>()=>{}}),cloneNode:()=>cv};const document={addEventListener(){},createElement:()=>cv,querySelector:elem,querySelectorAll:()=>[],getElementById:k=>fields[k]??=elem(),body:elem()}
 const devicePixelRatio=1
 class ResizeObserver{constructor(f){this.f=f}observe(){this.f()}}
 let code=['destinations.js','collision.js','fleet.js','gallery.js','paths.js','festival.js','visitor.js','walk.js','app.js'].map(k=>fs.readFileSync(k,'utf8').replace(/^import .*$/gm,'').replaceAll('export const','const').replace('export let','let').replaceAll('export function','function')).join('\n')
