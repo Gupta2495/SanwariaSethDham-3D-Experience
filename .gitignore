@@ -7,3 +7,6 @@ __pycache__/
 *.blend[0-9]*
 *.zip
 .claude/settings.local.json
+tests/browser/out/
+production/cine/frames/
+local-references/
