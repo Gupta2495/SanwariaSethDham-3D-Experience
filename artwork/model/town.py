@@ -81,6 +81,23 @@ roads.extend(boxes[-6:])
 # Parking lot, parking west, the two shopping rows, Yashoda Vihar gate, campus walls and gates, New Dharmashala gate,
 # Toran Dwar colonnade, streets and houses all come from r22_trace.json (map frame = this file's frame).
 T22=json.load(open(CTX/'r22_trace.json'));REG=T22['regions']
+# R23 (21 Dec 2026): measured on close satellite views registered to the model frame (see model-history.md).
+AXIS=math.radians(81)                       # parking blocks, tree rows, Meera Rangmanch and market rows
+TREE_ROWS=[-200,-105,48]                    # map X of each parking tree row at map Y=250 (rows lean east going north)
+COLON=((-242,128.5),(-60,112.6))            # pillared wall on the south edge of the Toran road
+TORAN=(-243.5,137.5)                        # Toran Dwar centre, just east of Bhakt Meera Bai Circle
+_src=open(Path(__file__).with_name('approach.py')).read();_ns={'math':math}
+exec(_src[_src.index('CENTRE=['):_src.index('def route(k)')],_ns)
+APPROACH=[(.997564*u+.069756*v,-.069756*u+.997564*v) for u,v in _ns['LINE']]   # map frame
+def seg_dist(x,y,P):
+ best=1e9
+ for (ax,ay),(bx,by) in zip(P,P[1:]):
+  dx,dy=bx-ax,by-ay;t=max(0,min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));best=min(best,math.hypot(x-ax-t*dx,y-ay-t*dy))
+ return best
+def _px(p):return (400+p[0]/1.5,40+p[1]/1.5)
+_F=T22['fit'];_c,_s=math.cos(math.radians(_F['theta_deg'])),math.sin(math.radians(_F['theta_deg']))
+def _m(px,py):a=(px-_F['tx'])*_F['S'];b=(py-_F['ty'])*_F['S'];return (_c*a+_s*b,_s*a-_c*b)
+CAMPUS=[_m(*_px(p)) for p in [(575,300),(655,230),(870,280),(1035,420),(1020,600),(935,640),(700,683),(560,650),(545,590),(545,455)]]
 def inside(P,x,y):
  c=False
  for (x1,y1),(x2,y2) in zip(P,P[1:]+P[:1]):
@@ -117,7 +134,8 @@ rngR=random.Random(22)
 traced=[]
 for seg in T22['roads']:
  (x1,y1),(x2,y2)=seg['a'],seg['b'];L=math.dist((x1,y1),(x2,y2));mx,my=(x1+x2)/2,(y1+y2)/2
- if L<5 or (-49<mx<248 and -108<my<108) or in_any(mx,my,['yashoda','new_dharmshala_compound']) or near(mx,my,3.5):continue
+ if L<5 or (-49<mx<248 and -108<my<108) or in_any(mx,my,['yashoda','new_dharmshala_compound','parking_lot','parking_west']) or near(mx,my,3.5):continue
+ if seg_dist(mx,my,APPROACH)<13+L/2 or seg_dist(mx,my,list(COLON))<4+min(seg['w'],7)/2:continue
  if any(abs((mx-a)*math.sin(t)-(my-b)*math.cos(t))<3.2 and abs((mx-a)*math.cos(t)+(my-b)*math.sin(t))<l/2+1 for a,b,l,t in traced):continue
  t=math.atan2(y2-y1,x2-x1);traced.append((mx,my,L,t))
  tone='c9c4bb' if in_any(mx,my,['parking_lot','parking_west']) else 'c1b9af'
@@ -128,19 +146,28 @@ def pave(P,a,tone='bcad98'):
  ca,sa=math.cos(a),math.sin(a)
  def strip(x,y,i,j):add(x,y,.02,12.4,12.4,.18,a,tone)
  fill(P,a,(12,12),strip)
+def tree_row_dist(x,y):
+ return min(abs((x-(xb+(y-250)/math.tan(AXIS)))*math.sin(AXIS)) for xb in TREE_ROWS)
+SHED=[sh for sh in T22['sheds'] if in_any(sh['c'][0],sh['c'][1],['parking_lot'])]
+def in_shed(x,y,pad=2):
+ for sh in SHED:
+  (cx,cy),t=sh['c'],AXIS;u=(x-cx)*math.cos(t)+(y-cy)*math.sin(t);v=-(x-cx)*math.sin(t)+(y-cy)*math.cos(t)
+  if abs(u)<max(sh['w'],sh['d'])/2+pad and abs(v)<min(sh['w'],sh['d'])/2+pad:return True
+ return False
 for key in ['parking_lot','parking_west']:
- P=REG[key];a=long_axis(P);pave(P,a)
+ P=REG[key];a=AXIS;pave(P,a)
  def bay(x,y,i,j):
-  if near(x,y,1.5) or int(j)%19>13:return
-  add(x,y,.15,.1,5.6,.035,a,'ede3ca')
-  if rngR.random()<.16:
-   cx,cy=x+1.3*math.cos(a),y+1.3*math.sin(a)
-   add(cx,cy,.74,1.97,4.3,1.2,a,rngR.choice(['e5dfd3','837a69','d7d9db','72848e']))
-   add(cx,cy,1.55,1.68,2.32,.52,a,'536474');add(cx,cy,1.84,1.62,1.98,.08,a,'cacac5')
- fill(P,a,(3.2,6.5),bay)
+  if tree_row_dist(x,y)<4 or in_shed(x,y) or near(x,y,1.5):return
+  if round(i/5.5)%3==2:return              # aisle after each double row of 5.5 m deep bays
+  add(x,y,.15,5.4,.1,.035,a,'ede3ca')    # bay line, running along the block axis
+  if rngR.random()<.18:
+   cx,cy=x-1.3*math.sin(a),y+1.3*math.cos(a)
+   add(cx,cy,.74,4.3,1.97,1.2,a,rngR.choice(['e5dfd3','837a69','d7d9db','72848e']))
+   add(cx,cy,1.55,2.32,1.68,.52,a,'536474');add(cx,cy,1.84,1.98,1.62,.08,a,'cacac5')
+ fill(P,a,(5.5,2.6),bay)
 for sh in T22['sheds']:
  if not in_any(sh['c'][0],sh['c'][1],['parking_lot','parking_west']):continue
- (x,y),w,d,t=sh['c'],sh['w'],sh['d'],sh['t'];n=max(2,int(w/4))
+ (x,y),w,d,t=sh['c'],sh['w'],sh['d'],(AXIS if in_any(sh['c'][0],sh['c'][1],['parking_lot']) else sh['t']);n=max(2,int(w/4))
  for k in range(n):
   u=(k-(n-1)/2)*w/n
   add(x+u*math.cos(t),y+u*math.sin(t),7.55 if d>12 else 3.4,w/n+.02,d,.32,t,['abb4b9','d9d8d3'][k%2])
@@ -168,7 +195,11 @@ def shops(P,depth,face=(0,1)):
 shops(REG['shops_north'],9)
 shops(REG['shops_south'],11)
 P=REG['shops_south'];a=long_axis(P)
-fill(P,a,(9,9),lambda x,y,i,j:None if near(x,y,2) or j>-3 else (add(x,y,2.05,8.6,8.6,4.1,a,'d1bea2'),add(x,y,4.2,8.9,8.9,.22,a,'a89a88')))
+def stall_row(x,y,i,j):
+ if near(x,y,2) or not in_any(x,y,['shops_south'],4):return
+ h=rngR.choice([3.6,4.2,4.2,6.8]);add(x,y,h/2,26,6.2,h,AXIS,rngR.choice(['cfc0a6','d8c9ae','c9b99c']))
+ add(x,y,h+.12,26.4,7.4,.22,AXIS,rngR.choice(['6f8fb0','8f9aa3','5d7a96','a89a88']))
+fill(P,AXIS,(28,10),stall_row)
 # Concrete boundary walls along the owner's black lines; openings at the red gates.
 gates=[g for k in T22['gates'] for g in T22['gates'][k]]
 wall=[]
@@ -194,9 +225,10 @@ for g in T22['gates']['dharmshala_new']:gate(g,6,1.1,4.6,'e3b9a4')
 (y1,y2,ox,oy)=edge_facing(REG['yashoda'],0,1)
 gate(((y1[0]+y2[0])/2+ox*1.5,(y1[1]+y2[1])/2+oy*1.5),5,1,4.2,'e9c3b8')
 # Pillared wall from the Toran Dwar toward the temple (the Toran itself is web/toran.js).
-add(-261.1+4*math.cos(-.199),149.8+4*math.sin(-.199),-.079,34,10,.2,-.199,'c1b9af');roads.append(boxes[-1])  # paved road through the Toran
-(cx1,cy1),(cx2,cy2)=REG['colonnade'];t=math.atan2(cy2-cy1,cx2-cx1);L=math.dist((cx1,cy1),(cx2,cy2))
-for k in range(2,int(L/3.6)+1):
+_t=math.atan2(COLON[1][1]-COLON[0][1],COLON[1][0]-COLON[0][0]);_L=math.dist(*COLON)
+add((COLON[0][0]+COLON[1][0])/2-9*math.sin(_t),(COLON[0][1]+COLON[1][1])/2+9*math.cos(_t),-.079,_L+8,15,.2,_t,'c1b9af');roads.append(boxes[-1])  # Toran road, north of the wall
+(cx1,cy1),(cx2,cy2)=COLON;t=math.atan2(cy2-cy1,cx2-cx1);L=math.dist((cx1,cy1),(cx2,cy2))
+for k in range(0,int(L/3.6)+1):
  u=k*3.6;x,y=cx1+u*math.cos(t),cy1+u*math.sin(t)
  add(x,y,1.45,.7,.7,2.9,t,'e3b9a4');add(x,y,2.98,.95,.95,.22,t,'d4a58f');add(x,y,3.3,.78,.78,.45,t,'efcdb9');add(x,y,3.72,.34,.34,.4,t,'e8b15a')
  if u+3.6<=L:
@@ -214,7 +246,9 @@ def street_angle(x,y):
  return b[6]
 for (X,Y,f) in bins.values():
  if (-49<X<248 and -108<Y<108) or (-162<X<45 and -380<Y<-233) or (74<X<237 and 98<Y<188) or (-250<X<-140 and 55<Y<132) or (240<X<321 and -143<Y<6):continue
- if in_any(X,Y,keep_out,6) or near(X,Y,5.5):continue
+ if in_any(X,Y,keep_out,6) or near(X,Y,5.5) or inside(CAMPUS,X,Y) or seg_dist(X,Y,APPROACH)<16:continue
+ (ax,ay),(bx,by)=COLON;_d=((X-ax)*(by-ay)-(Y-ay)*(bx-ax))/math.dist(COLON[0],COLON[1]);_t=((X-ax)*(bx-ax)+(Y-ay)*(by-ay))/math.dist(COLON[0],COLON[1])**2
+ if (-.1<_t<1.1 and -26<_d<10) or math.dist((X,Y),TORAN)<30:continue   # keep the Toran road and its pillared wall open
  t=street_angle(X,Y);w,d,h=rngR.randint(8,12),rngR.randint(8,12),rngR.choice([4,7,7,7,10,13])
  add(X,Y,h/2-.1,w,d,h,t,rngR.choice(['C7B9A2','D0B5AC','E1D5C0','B3BFBC','D7C8AD','E6CFC4']))
  add(X,Y,h,w+.28,d+.28,.32,t,'A99A8A')

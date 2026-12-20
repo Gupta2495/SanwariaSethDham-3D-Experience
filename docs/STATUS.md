@@ -47,6 +47,7 @@ Security: no credentials in the repository or history. The Worker allows GET/HEA
 - 17 Dec: Worker serves GitHub `main/web/`; no Pages build.
 - 20 Dec: R21 open mandap and parikrama, recessed Garbhagriha (2.4 m clearance), Segway parking, orthographic site review, portrait darshan flight, analog joystick, Nivant Spaces landing page, archive of drawings and render sources (befda9f).
 - 21 Dec: R22 township from the owner's annotated map: parking and shops facing the parking, walls and gates, Toran Dwar with pillared wall, approach pillars between the two campus gates, traced streets, houses on built-up land (model-history.md).
+- 21 Dec: R23 alignment from close satellite views: approach on the real canopies and corridor, parking and market rows on the real axis, Toran and pillared wall on the real road, E-rides stand moved clear of the corridor.
 - 20 Dec (this review): keep `web/` flat because of the Worker; keep the byte-identical `artwork/model` copies because the generators read them (Git stores them once); no history rewrite (every stored blob is still current, so nothing would be saved); move the original mural PNG to `artwork/reference/`; add the GPU recorder to `production/cine/`.
 
 ## Roadmap

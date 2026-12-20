@@ -2,11 +2,16 @@ import {collisionRevision,unblocked} from "./collision.js?r30"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
-const stand=(x,y)=>x>=212&&x<=229.6&&y>=-18&&y<=-10
-// R22: the covered approach now runs from the south campus gate (239.5,-118.2) to (207,-67).
+const stand=(x,y)=>x>=199&&x<=216.6&&y>=-20&&y<=-12  // R23: moved 13 m west, clear of the real covered corridor
+// R23: covered approach centreline (temple-local metres), shared with artwork/model/approach.py.
+export const approachLine=[[236.9,-111.7],[236.3,-104.8],[235.6,-97.8],[235.0,-90.8],[234.4,-83.6],[233.9,-75.9],[233.3,-67.9],[232.7,-59.9],[232.2,-51.9],[231.6,-44.0],[231.0,-36.0],[230.3,-28.0],[229.7,-20.0],[229.0,-12.1],[228.2,-4.0],[227.3,4.2],[226.2,12.5],[225.1,20.5],[224.2,28.2],[223.3,35.5],[222.6,42.3],[221.9,48.9],[221.3,55.6],[220.7,62.2],[220.1,68.9],[219.0,75.5],[216.8,82.0],[214.1,88.5],[211.1,95.0],[207.2,101.4],[202.8,107.7],[198.5,113.9],[194.1,119.5],[189.8,124.9],[184.6,130.3],[178.0,135.7],[170.7,140.6],[163.7,144.0],[156.8,146.8],[150.0,149.3],[143.1,151.1],[136.4,152.5],[129.5,154.0],[122.4,155.7],[115.5,157.5],[109.1,159.5],[103.0,161.6]]
 function southApproach(x,y){
- const ax=239.5,ay=-118.2,dx=-32.5,dy=51.2,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
- return Math.hypot(x-ax-t*dx,y-ay-t*dy)<4.3
+ for(let i=0;i<approachLine.length-1;i++){
+  const [ax,ay]=approachLine[i],[bx,by]=approachLine[i+1],dx=bx-ax,dy=by-ay
+  const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
+  if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<12.2)return true
+ }
+ return false
 }
 export function elevation(x,y){
  const a=Math.abs(y)
@@ -44,11 +49,11 @@ export function passages(T,s,fest){
  slab(7.68,0,2.225,3.21,6.6,.055,cream)
  for(const side of [-1,1])slab(7.68,side*1.81,2.23,3.21,.07,.012,gold)
  // Three open-front stalls. Keep the through lane and approach clear.
- slab(222.9,-14,.37,13.8,8,.4,0x687379)
- slab(229.7,-14,.55,.2,8,.2,cream)
- for(const y of [-17,-15,-13,-11])slab(226,y,.38,4,.09,.02,0xffebad)
- slab(228,-14,.38,.09,6,.02,0xffebad)
- for(const y of [-12,-16])slab(229.7,y,2.65,.12,.12,2.2,0x254447)
+ slab(209.9,-16,.37,13.8,8,.4,0x687379)
+ slab(216.7,-16,.55,.2,8,.2,cream)
+ for(const y of [-19,-17,-15,-13])slab(213,y,.38,4,.09,.02,0xffebad)
+ slab(215,-16,.38,.09,6,.02,0xffebad)
+ for(const y of [-14,-18])slab(216.7,y,2.65,.12,.12,2.2,0x254447)
  const board=document.createElement('canvas');board.width=1024;board.height=192
  const ctx=board.getContext('2d')
  ctx.fillStyle='#104447';ctx.fillRect(0,0,1024,192)
@@ -56,7 +61,7 @@ export function passages(T,s,fest){
  ctx.font='bold 88px sans-serif';ctx.textAlign='center';ctx.fillText('P   |   SEGWAY',512,128)
  const ink=new T.CanvasTexture(board);ink.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(5.12,.96),new T.MeshBasicMaterial({map:ink}))
- sign.rotation.y=-Math.PI/2;sign.position.set(229.62,2.47,14);root.add(sign)
+ sign.rotation.y=-Math.PI/2;sign.position.set(216.62,2.47,16);root.add(sign)
  // Level rear extension and flush stone inlay around the sanctum
  slab(-11.1,0,2.22,4.4,24.2,1.46,cream)
  slab(-13.18,0,3.04,.14,24,.86,rose)
