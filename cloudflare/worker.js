@@ -4,7 +4,8 @@ export default {
  async fetch(request,env,ctx){
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
   const url=new URL(request.url)
-  const name=url.pathname==='/'?'index.html':url.pathname.slice(1)
+  const landing=url.hostname==='spaces.nivantdigitech.com'&&!url.searchParams.has('drawing')
+  const name=url.pathname==='/'?(landing?'spaces.html':'index.html'):url.pathname==='/sanwaliya-seth'?'index.html':url.pathname.slice(1)
   if(name==='darshan.mp4'){
    const headers=new Headers()
    if(request.headers.has('range'))headers.set('Range',request.headers.get('range'))
@@ -18,7 +19,7 @@ export default {
   }
   if(!/^[\w-][\w.-]*\.(html|js|json|glb|jpg|png|txt)$/.test(name)&&name!=='LICENSE')return new Response('Not found',{status:404})
   url.pathname='/'+name
-  url.search=['index.html','visit.js','walk.js','app.js'].includes(name)?'?r34':''
+  url.search=['index.html','visit.js','walk.js','app.js'].includes(name)?'?r34':name==='flight.html'?'?r35':''
   const cache=caches.default
   const key=new Request(url.href)
   let res=await cache.match(key)
