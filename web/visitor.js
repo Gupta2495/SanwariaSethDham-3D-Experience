@@ -1,12 +1,15 @@
 import * as T from './three.module.min.js'
+// Shared geometry and materials: the figure uses ~90 parts but only a handful of shapes and colours.
+const shapes=new Map(),paints=new Map()
+const shared=(map,key,make)=>map.get(key)??map.set(key,make()).get(key)
 export function visitor(){
  const root=new T.Group(),body=new T.Group();root.add(body)
  const skin=0x9d5734,ivory=0xfff3df,blue=0x155366,gold=0xe6aa51,hair=0x201619
  function piece(parent,x,y,z,w,h,d,color,shape){
-  const m=new T.Mesh(shape||new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color,roughness:.79}))
+  const m=new T.Mesh(shape||shared(shapes,'sphere',()=>new T.SphereGeometry(1,18,12)),shared(paints,color,()=>new T.MeshStandardMaterial({color,roughness:.79})))
   m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m
  }
- function taper(p,x,y,z,w,h,d,k,a=1){return piece(p,x,y,z,w,h,d,k,new T.CylinderGeometry(a,1,1,24))}
+ function taper(p,x,y,z,w,h,d,k,a=1){return piece(p,x,y,z,w,h,d,k,shared(shapes,'taper'+a,()=>new T.CylinderGeometry(a,1,1,24)))}
  function joint(p,x,y,z){let q=new T.Group();p.add(q);q.position.set(x,y,z);return q}
  const chest=joint(body,0,1.03,0)
  taper(chest,0,.174,0,.169,.417,.116,blue,1.18)
@@ -39,9 +42,9 @@ export function visitor(){
  }
  const scarf=joint(chest,-.123,.39,0)
  for(let i of [-1,1]){
-  let cloth=piece(scarf,0,-.333,i*.153,.097,.704,.022,0xdf7e29,new T.BoxGeometry())
+  let cloth=piece(scarf,0,-.333,i*.153,.097,.704,.022,0xdf7e29,shared(shapes,'box',()=>new T.BoxGeometry()))
   cloth.rotation.x=-i*.056
-  for(let k of [-.42,.42])piece(cloth,k,0,0,.047,1,1.04,gold,new T.BoxGeometry())
+  for(let k of [-.42,.42])piece(cloth,k,0,0,.047,1,1.04,gold,shared(shapes,'box',()=>new T.BoxGeometry()))
  }
  piece(scarf,0,.017,0,.055,.045,.15,0xdf7e29)
  // Folded legs, measured from the seat rather than the standing hips.
