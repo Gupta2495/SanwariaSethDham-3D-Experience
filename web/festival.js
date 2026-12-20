@@ -26,10 +26,15 @@ export function festival(T,s){
     float shrine=(1.-smoothstep(6.,16.,v))*step(-10.,u)*step(u,57.);
     float spill=pow(.5+.5*cos(1.0472*(v>42.?u:v)),2.);
     float beam=pow(.5+.5*cos(u*1.15+v*.35),2.);
-    vec3 hues=mix(vec3(.98,.075,.34),vec3(.065,.45,1.),.5+.5*sin(.34*u+v*.5));
-    hues=mix(hues,amber,smoothstep(9.,24.,z));
-    vec3 glow=amber*(arcade*(.42+spill*1.45)+path*(.19+.5*pow(.5+.5*cos(u*.79),4.))+gate*(.3+spill));
-    glow+=shrine*(.23+beam*1.46)*hues*smoothstep(.2,3.,z);
+    vec3 hues=mix(vec3(1.45,.018,.13),vec3(1.22,.03,.51),.5+.5*cos(.45*u));
+    vec3 sideColor=sitePos.y>0.?vec3(.03,1.34,.24):vec3(.045,.49,2.1);
+    vec3 rim=mix(sideColor,amber,smoothstep(5.2,6.5,z));
+    vec3 glow=rim*arcade*(.5+spill*1.36)*smoothstep(1.,3.1,z);
+    glow+=amber*(path*(.16+.45*pow(.5+.5*cos(u*.79),4.))+gate*(.3+spill));
+    float inside=(1.-smoothstep(8.,10.,u))*(1.-smoothstep(3.,5.,v))*(1.-smoothstep(7.,10.,z));
+    glow+=shrine*(.51+beam*1.36)*mix(hues,amber,inside)*smoothstep(1.6,3.4,z);
+    float chapel=1.-smoothstep(2.7,6.6,length(vec2(u-57.,v-18.)));
+    glow+=chapel*amber*(.42+.69*beam)*smoothstep(1.4,3.3,z);
     float road=abs(length(vec2((u-102.)/105.,(sitePos.y-5.)/147.))-1.);
     if(u>100.&&sitePos.y>5.)glow+=amber*(1.-smoothstep(.06,.14,road))*(.39+.28*sin((u-sitePos.y)*.64));
     outgoingLight+=diffuseColor.rgb*glow;
@@ -45,6 +50,7 @@ export function festival(T,s){
  }
  const dots=[]
  for(let i of [-1,1]){
+  for(const x of [55,59])for(const y of [16,20])dots.push([x,y*i,4.2])
   for(let x=-17;x<127;x+=6)dots.push([x,48*i,4.07])
   for(let x=68;x<121;x+=4)dots.push([x,5*i,3.1])
   for(let x=134;x<183;x+=4)dots.push([x,7*i,4.12])

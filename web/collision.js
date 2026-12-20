@@ -66,9 +66,8 @@ for(const side of [-1,1]){
  for(const x of [74,87])registerBox(x,side*49,.83,.83)
  for(const y of [14,20,26,32])registerBox(126,side*y,.73,.73)
  // Leaves are folded against the jambs. Keep the opening clear.
- for(const [x,w] of [[12.5,3],[19,4]])registerBox(x,side*8,w,.4)
+ for(const [x,w] of [[12.9,2.2],[19,4]])registerBox(x,side*8,w,.4)
  for(const x of [14.07,16.93])registerBox(x,side*8.91,.28,1.25)
- for(const x of [12.48,18.52])registerBox(x,side*1.85,3.18,.065)
  for(const x of [15.5,41]){
   for(const a of [Math.PI/12,Math.PI/4,5*Math.PI/12])for(const k of [-1,1]){
    registerBox(x+k*5.65*Math.cos(a),side*5.65*Math.sin(a),1.1,1.1)
@@ -80,7 +79,8 @@ for(const side of [-1,1]){
 for(const side of [-1,1]){
  for(const x of [-9,-3.83,1.33,6.5,11.67,16.83,22])registerBox(x,side*12.6,1.18,1.18)
  for(const x of [-9,22])for(const y of [2.52,7.56])registerBox(x,side*y,1.18,1.18)
- registerBox(8.7,side*2.65,.6,1.3)
+ registerBox(9.2,side*2.7,1.65,1.55)
+ registerBox(9.42,side*3.7,.89,.96)
  for(const x of [22,27.2,32.4,37.6,42.8,48])registerBox(x,side*7,1.18,1.18)
  for(const x of [22,48,50,52,56])registerBox(x,side*2.35,1.18,1.18)
  for(const x of [22,31])for(const y of [7.5,12.5])registerBox(x,side*y,1.18,1.18)
@@ -95,6 +95,8 @@ for(const side of [-1,1]){
 
 // Solid rooms are boxes in the temple model. Their flanking corridors stay open.
 registerBox(-4,0,10,19)
+registerBox(1.85,0,1.7,6.6)
+registerBox(-13.18,0,.14,24)
 for(const side of [-1,1]){
  registerBox(5,side*6.4,8,6.2)
  registerBox(188,side*18.95,10,17.5)

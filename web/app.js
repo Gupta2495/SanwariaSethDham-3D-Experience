@@ -1,12 +1,12 @@
-import {registerBox} from './collision.js?r27'
-import {views} from './destinations.js?r28'
-import {gallery} from './gallery.js?r27'
-import {passages,elevation} from './paths.js?r27'
+import {registerBox} from './collision.js?r29'
+import {views} from './destinations.js?r29'
+import {gallery} from './gallery.js?r29'
+import {passages,elevation} from './paths.js?r29'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r28'
-import {festival} from './festival.js?r27'
+import {walking} from './walk.js?r29'
+import {festival} from './festival.js?r29'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -47,7 +47,7 @@ const slug=n=>n.toLowerCase().replaceAll(' ','-')
 const fromHash=()=>{let j=views.findIndex(v=>slug(v[0])===location.hash.slice(1));return j<0||j===23?17:j}
 current=fromHash()
 
-for(let j of [17,3,5,46,8,47,4,13,24,25]){
+for(let j of [17,3,5,46,8,47,4,13,50,51,24,25]){
  place.add(new Option(({17:'Temple approach',3:'Full complex',11:'Sanctum',24:'Darshan'})[j]||views[j][0],j))
 }
 place.onchange=()=>{const j=+place.value;history.replaceState(null,'','#'+slug(views[j][0]));view(j);place.blur()}

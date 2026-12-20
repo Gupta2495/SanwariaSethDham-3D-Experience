@@ -1,5 +1,5 @@
-import {accessible,elevation} from './paths.js?r27'
-import {freeStep} from './collision.js?r27'
+import {accessible,elevation} from './paths.js?r29'
+import {freeStep} from './collision.js?r29'
 
 export function fleet(T,s){
  const root=new T.Group(),materials=new Map()

@@ -1,9 +1,10 @@
-import {collisionRevision,unblocked} from "./collision.js?r27"
+import {collisionRevision,unblocked} from "./collision.js?r29"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
 export function elevation(x,y){
  const a=Math.abs(y)
+ if(x>=-13.3&&x<=-9&&a<=12.1)return 2.22
  if(x>=197&&x<=201&&a<11)return 1.75-.139*Math.min(10,Math.floor((x-197)/.36))
  if(x>=179&&x<197&&a<11)return 1.75
  if(x>=194&&x<=197&&a>=11&&a<30)return 1.75-.695*(mix(a,11,19.34)+mix(a,21.14,29.48))
@@ -24,12 +25,20 @@ export function elevation(x,y){
 }
 export function passages(T,s,fest){
  const root=new T.Group();root.rotation.y=-Math.PI/45;s.add(root)
+ sanctumPortal(T,root)
  const mats={}
  function slab(x,y,z,w,d,h,col=0xe4c1a4,angle=0){
   if(!mats[col])fest.wash(mats[col]=new T.MeshStandardMaterial({color:col,roughness:.78}))
   let m=new T.Mesh(new T.BoxGeometry(w,h,d),mats[col]);m.position.set(x,z-h/2,-y);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;root.add(m);return m
  }
  const cream=0xf4e4cc,rose=0xb37458,gold=0xc69076
+ // Level rear extension and flush stone inlay around the sanctum
+ slab(-11.1,0,2.22,4.4,24.2,1.46,cream)
+ slab(-13.18,0,3.04,.14,24,.86,rose)
+ for(const x of [-12.39,-10.45])slab(x,0,2.24,.065,23.6,.024,gold)
+ for(const side of [-1,1]){
+  for(const y of [10,11.8])slab(-.7,side*y,2.24,21.9,.06,.025,gold)
+ }
  slab(87.5,152,.364,39,8,.38,0xb8b5a9)
  slab(81,107,.365,8,82,.415,0xc5bfb4)
  slab(156.125,0,1.75,52.25,14.4,1.55,cream)
@@ -55,7 +64,7 @@ export function passages(T,s,fest){
   slab(156.2,side*6.7,1.76,51.9,.17,.03,rose)
   // Rebuild the partition around a clear opening in each direction.
   const y=side*8
-  for(const [x,w] of [[12.5,3],[19,4]])slab(x,y,11.18,w,.4,9.4)
+  for(const [x,w] of [[12.9,2.2],[19,4]])slab(x,y,11.18,w,.4,9.4)
   slab(15.5,y,11.18,3,.4,5.72)
   for(const k of [-1,1]){
    const x=15.5+k*1.43
@@ -64,9 +73,6 @@ export function passages(T,s,fest){
    // Open brass leaves folded back against the jambs
    for(let i=0;i<8;i++)slab(x,y+side*(.38+i*.15),4.56,.05,.052,2.76,gold)
    for(const z of [1.92,2.55,4.54])slab(x,y+.9*side,z,.1,1.21,.085,gold)
-   const l=15.5+k*3.02
-   for(let i=-8;i<=8;i++)slab(l+i*.19,1.85*side,2.95,.04,.047,1.1,gold)
-   for(const z of [2,2.54,2.95])slab(l,side*1.85,z,3.18,.065,.065,gold)
   }
   for(let i=0;i<3;i++)slab(15.5,y,5.4+i*.16,3.6+.26*i,1+.18*i,.16,i===1?gold:rose)
   for(const part of root.children.slice(first))if(part.position.x<22)part.position.y+=.42
@@ -76,6 +82,10 @@ export function accessible(x,y){return pathSurface(x,y)&&unblocked(x,y)}
 
 function pathSurface(x,y){
  const a=Math.abs(y),near=(X,Y,r)=>Math.hypot(x-X,a-Y)<r
+ if(x>=-12.9&&x<=-9&&a<=11.8)return true
+ if(x>=-9&&x<12&&a>=9.7&&a<11.85)return true
+ if(x>=10.1&&x<=11.75&&a<11.85)return true
+ if(x>=2.8&&x<10.1&&a<1.65)return true
  if(x>=122&&x<=131&&[14,20,26,32].some(j=>near(126,j,.73)))return false
  if(x>=123&&x<=129&&a>=8.4&&a<32.7)return true
  if(x>=102.55&&x<=129.2&&a>=36.55&&a<55)return false
@@ -173,4 +183,113 @@ export function routeHome(x,y){
   target=[X,Y]
  }
  return target
+}
+
+// The portal faces the mandap. Local axes are across the doorway, up, and outward.
+function sanctumPortal(T,root){
+ const portal=new T.Group()
+ portal.position.set(9,2.22,0);portal.rotation.y=Math.PI/2;root.add(portal)
+ const blocks=[],round=[],stone=0xf0dbc1,shade=0xcab192,gold=0xe7b95c,silver=0xd5cdc0,dark=0x594330
+ const box=(...a)=>blocks.push(a),oval=(...a)=>round.push(a)
+ function stroke(x,y,X,Y,z,r,c){
+  oval((x+X)/2,(y+Y)/2,z,Math.hypot(X-x,Y-y)+r,r,r,c,Math.atan2(Y-y,X-x))
+ }
+ function rosette(x,y,z,r){
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4
+   oval(x+r*.57*Math.cos(a),y+r*.57*Math.sin(a),z,r,.36*r,.07,stone,a)
+  }
+  oval(x,y,z+.04,.55*r,.55*r,.08,gold)
+ }
+ function crown(x,y,z,r){
+  for(let j=0;j<4;j++)oval(x,y+j*r*.23,z,r*(1-j*.2),r*.4,.15,gold)
+ }
+ for(const k of [-1,1]){
+  box(k*2.93,2.44,.13,2.02,4.88,.43,stone)
+  for(let j=0;j<3;j++){
+   const x=k*(1.98+j*.137)
+   box(x,2.25,.42,.13,4.5,.25,shade)
+   for(let i=0;i<26;i++)box(x,.097+i*.17,.58,.144,.135,.105,stone)
+  }
+  const p=k*3.69
+  box(p,2.67,.39,.64,5.34,.78,stone)
+  for(const y of [.15,.36,.55,1.15,1.29,2.95,3.16,4.54,4.72,5.08]){
+   box(p,y,.39,.88,.13,.96,shade);box(p,y+.07,.39,.91,.07,.99,stone)
+  }
+  for(let j=0;j<5;j++)rosette(p,1.55+j*.29,.805,.123)
+  // Clocks mounted on the outer jambs, with contrasting bezels.
+  oval(p,3.65,.92,.72,.72,.13,k<0?shade:dark)
+  oval(p,3.65,1,.602,.602,.045,0xfff6dd)
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6
+   box(p+.25*Math.cos(a),3.65+.25*Math.sin(a),1.03,.053,.016,.015,dark,a)
+  }
+  stroke(p,3.65,p-.115,3.73,1.05,.026,dark)
+  stroke(p,3.65,p+.135,3.82,1.05,.018,dark)
+  // Inset repoussé guardian, headdress, raised hand and gada.
+  const x=k*2.86
+  box(x,2.22,.41,1.04,3.74,.18,dark)
+  box(x,2.22,.515,.94,3.62,.052,0x948679)
+  for(const d of [-1,1]){
+   box(x+d*.48,2.22,.58,.05,3.7,.07,gold)
+   stroke(x+d*.105,1.68,x+d*.15,.91,.61,.17,silver)
+   oval(x+d*.15,.83,.65,.24,.14,.18,silver)
+   stroke(x+d*.18,2.64,x+d*.32,2.23,.65,.13,silver)
+   stroke(x+d*.32,2.23,x+d*.29,d===k?2.04:2.55,.71,.115,silver)
+   oval(x+d*.06,3.02,.806,.039,.025,.025,dark)
+  }
+  oval(x,2.38,.63,.54,.82,.25,silver)
+  oval(x,1.84,.65,.58,.73,.27,0xc3ad85)
+  oval(x,2.12,.78,.51,.09,.06,gold)
+  oval(x,3,.68,.35,.46,.26,silver);crown(x,3.22,.68,.405)
+  oval(x,2.56,.77,.13,.17,.06,gold)
+  box(x+k*.34,1.77,.79,.047,1.83,.05,gold)
+  oval(x+k*.34,1.03,.79,.23,.32,.2,gold)
+  rosette(x,3.8,.6,.14)
+ }
+ box(0,5.49,.12,7.35,2.21,.48,stone)
+ for(const [y,w] of [[4.43,5.12],[4.59,5.46],[4.8,6.04],[5.39,6.27],[6.62,6.3]])box(0,y,.46,w,.14,.43,shade)
+ for(let i=-6;i<=6;i++){
+  const x=i*.442
+  box(x,5.1,.43,.393,.48,.35,stone)
+  rosette(x,5.1,.63,.156)
+  box(x,4.69-.08*Math.cos(i),.74,.275,.285,.042,gold,.13*Math.sin(i))
+ }
+ // Sheshashayi Vishnu above the lintel, on seven hoods over the ocean.
+ box(0,6,.42,4.48,1.19,.17,gold)
+ box(0,6,.52,4.34,1.08,.05,0x225457)
+ for(let j=0;j<3;j++)for(let i=-9;i<=9;i++)
+  oval(i*.222,5.56+j*.056+.017*Math.sin(i*1.7),.56,.28,.034,.04,0x77bdb3)
+ for(let i=0;i<18;i++)oval(-1.41+i*.166,5.79,.63,.32,.18,.14,0xbc9356)
+ for(let j=-3;j<=3;j++){
+  const a=j*.41
+  const x=-1.27+.49*Math.sin(a),y=6.02+.36*Math.cos(a)
+  stroke(-1.48,5.87,x,y,.64,.055,gold)
+  oval(x,y,.68,.148,.25,.09,gold,-a)
+  oval(x,y+.04,.73,.045,.06,.03,dark)
+ }
+ const blue=0x68b9d1
+ oval(-1.13,6.04,.78,.28,.26,.15,blue);crown(-1.14,6.16,.78,.23)
+ oval(-.64,5.99,.78,.84,.275,.16,blue,-.11)
+ stroke(-.9,6,-1.4,5.96,.85,.082,blue)
+ stroke(-.88,6.03,-.39,5.9,.87,.074,blue)
+ stroke(-.75,6.07,-.57,6.27,.8,.062,blue)
+ oval(-.55,6.31,.82,.15,.15,.055,gold)
+ oval(.09,5.97,.76,.99,.23,.17,gold)
+ stroke(.27,6.02,1.22,5.91,.79,.12,gold)
+ stroke(.24,5.94,1.31,5.88,.84,.08,blue)
+ oval(1.53,6,.74,.28,.43,.16,0xd36244)
+ oval(1.48,6.23,.77,.17,.2,.11,gold);crown(1.48,6.34,.77,.15)
+ stroke(1.48,6.08,1.24,5.91,.85,.065,gold)
+ for(const [rows,geo] of [[blocks,new T.BoxGeometry()],[round,new T.SphereGeometry(.5,12,8)]]){
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.56,metalness:.23}),rows.length)
+  const obj=new T.Object3D()
+  rows.forEach(([x,y,z,w,h,d,c,a=0],i)=>{
+   obj.position.set(x,y,z);obj.rotation.z=a;obj.scale.set(w,h,d);obj.updateMatrix()
+   mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color(c))
+  })
+  mesh.receiveShadow=true;portal.add(mesh)
+ }
+ const light=new T.PointLight(0xffe4b0,19,8)
+ light.position.set(0,4.7,2.3);portal.add(light)
 }

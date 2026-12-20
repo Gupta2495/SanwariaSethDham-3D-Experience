@@ -11,8 +11,8 @@ export function visitor(){
  const chest=joint(body,0,1.03,0)
  taper(chest,0,.174,0,.169,.417,.116,blue,1.18)
  piece(chest,0,.35,0,.22,.082,.133,blue)
- taper(body,0,.84,0,.238,.45,.175,blue,.71)
- taper(body,0,.628,0,.239,.019,.177,gold)
+ const skirt=taper(body,0,.84,0,.238,.45,.175,blue,.71)
+ const hem=taper(body,0,.628,0,.239,.019,.177,gold)
  taper(chest,0,.431,0,.073,.123,.075,skin)
  taper(chest,0,.41,0,.091,.065,.095,gold)
  for(let i=0;i<4;i++)piece(chest,0,.36-i*.054,.131,.01,.01,.01,gold)
@@ -44,6 +44,24 @@ export function visitor(){
   for(let k of [-.42,.42])piece(cloth,k,0,0,.047,1,1.04,gold,new T.BoxGeometry())
  }
  piece(scarf,0,.017,0,.055,.045,.15,0xdf7e29)
+ // Folded legs, measured from the seat rather than the standing hips.
+ const seat=joint(root,0,0,0)
+ seat.visible=false
+ taper(seat,0,.229,0,.233,.23,.185,blue,.79)
+ piece(seat,0,.164,.031,.291,.127,.22,blue)
+ const up=new T.Vector3(0,1,0)
+ function segment(a,b,r,color){
+  const A=new T.Vector3(...a),B=new T.Vector3(...b),mid=A.clone().lerp(B,.5)
+  const m=piece(seat,mid.x,mid.y,mid.z,1,1,1,color,new T.CapsuleGeometry(r,A.distanceTo(B),6,16))
+  m.quaternion.setFromUnitVectors(up,B.sub(A).normalize())
+ }
+ for(const i of [-1,1]){
+  const knee=[.35*i,.13,.269],ankle=[-.19*i,.078,.415+i*.067]
+  segment([.095*i,.18,.016],knee,.109,blue)
+  segment(knee,ankle,.071,ivory)
+  segment(ankle,[-.30*i,.071,.355+i*.067],.05,skin)
+  piece(seat,.295*i,.121,.227,.08,.105,.108,ivory)
+ }
  const shadow=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x271813,transparent:true,opacity:.23,depthWrite:false}))
  shadow.rotation.x=-Math.PI/2;shadow.scale.set(.27,.33,1);shadow.position.y=.018;root.add(shadow)
  root.animate=(t,v,time,mode)=>{
@@ -51,23 +69,35 @@ export function visitor(){
   const pose=sitting||riding
   if(pose)v=0
   const a=Math.sin(t)*v
+  seat.visible=sitting
+  skirt.visible=hem.visible=!sitting
+  shadow.scale.set(sitting?.5:.27,sitting?.46:.33,1)
+  shadow.position.z=sitting?.18:0
   body.position.y=sitting?-.72:riding? .18:(running? .055:.021)*v*(1+Math.cos(2*t))+.004*Math.sin(time*2)
-  body.rotation.x=sitting? .16:riding? .13:running? .26*v:0
+  body.rotation.x=0;chest.rotation.x=sitting?.055:riding?.13:running?.21*v:.035*v
   body.rotation.z=.027*a;chest.rotation.y=.126*a;head.rotation.y=-.075*a
   scarf.rotation.x=.07*a
+  let reach=0
   for(let {i,hip,knee,foot,arm,elbow} of limbs){
-   let flex=v*Math.max(0,-i*Math.cos(t))
-   hip.rotation.x=i*(running? .85:.47)*a-.32*flex;knee.rotation.x=(running?1.32:.82)*flex+.04*v
+   hip.visible=!sitting
+   arm.rotation.z=i*(sitting?.29:.115)
+   let flex=v*Math.max(0,i*Math.cos(t))
+   hip.rotation.x=i*(running? .81:.47)*a-.51*flex;knee.rotation.x=(running?1.32:.82)*flex+.04*v
+   reach=Math.max(reach,.414*Math.cos(hip.rotation.x)+.405*Math.cos(hip.rotation.x+knee.rotation.x))
    foot.rotation.x=-hip.rotation.x-knee.rotation.x+.34*flex
    arm.rotation.x=-i*(running? .76:.44)*a+.09;elbow.rotation.x=running?-.24-.92*v:-.21-.17*v-.08*i*a
    if(sitting){
     hip.rotation.x=-1.91;knee.rotation.x=2.85;foot.rotation.x=-1.1
-    arm.rotation.x=-.43;elbow.rotation.x=-.7
+    arm.rotation.x=-.22;elbow.rotation.x=-.57
    }
    if(riding){
     hip.rotation.x=i*.21-.12;knee.rotation.x=.14;foot.rotation.x=-hip.rotation.x-.14-.13
     arm.rotation.x=-.94;elbow.rotation.x=-.2
    }
+  }
+  if(!pose){
+   const flight=running?.064*v*Math.pow(Math.sin(t),4):0
+   body.position.y=reach-.813+flight
   }
  }
  return root
