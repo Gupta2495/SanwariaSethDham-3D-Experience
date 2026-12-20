@@ -5,7 +5,7 @@ import {passages,elevation} from './paths.js?r30'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r30'
+import {walking} from './walk.js?r34'
 import {festival} from './festival.js?r30'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate

@@ -25,14 +25,14 @@ export function walking(T,s,c,o,r,sky,restore){
  }
  $('free').onclick=()=>{follow(false);free=!free;controls()}
  $('run').onclick=()=>{run=!run;sitting=false;controls()}
- $('sit').onclick=()=>{follow(false);keys.clear();pitch=0;sitting=!sitting;controls()}
+ $('sit').onclick=()=>{follow(false);resetInput();pitch=0;sitting=!sitting;controls()}
  $('ride').onclick=()=>{
   if(riding)dismount()
   else if(vehicles.mountable(x,y)){follow(false);sitting=false;riding=true;vehicles.ride(x,y,h,floor(x,y))}
   controls()
  }
  function follow(v){
-  if(v){dismount();sitting=false;controls()}
+  if(v){resetInput();dismount();sitting=false;controls()}
   auto=v;$('follow').textContent=v?'Pause':'Auto walk'
  }
  $('follow').onclick=()=>follow(!auto)
@@ -45,11 +45,12 @@ export function walking(T,s,c,o,r,sky,restore){
  const clip=T.MathUtils.clamp
  const world=(x,y,z)=>new T.Vector3(.997564*x+.069756*y,z,.069756*x-.997564*y)
  function place(){
+  resetInput()
   dismount();sitting=false;follow(false)
   ;[x,y,h]=start[$('spawn').value];man.position.copy(world(x,y,floor(x,y)));pitch=0;speed=0;controls()
  }
  function tick(now){
-  if(document.querySelector('dialog[open]')?.open){keys.clear();last=now;frame=requestAnimationFrame(tick);return}
+  if(document.querySelector('dialog[open]')?.open){resetInput();last=now;frame=requestAnimationFrame(tick);return}
   if(!man.visible)return
   const dt=Math.min((now-last)/1000,.06);last=now
   let turning=false
@@ -63,14 +64,17 @@ export function walking(T,s,c,o,r,sky,restore){
    }
   }
   h+=dt*1.86*(keys.has('d')-keys.has('a'))
-  let dir=sitting?0:auto?(turning?0:1):keys.has('w')-keys.has('s'),v=dir*(riding?7:run?5.1:keys.has('shift')?3.2:1.58)
-  const dx=-Math.cos(h)*dt*v,dy=Math.sin(h)*dt*v
+  const dir=sitting?0:auto?(turning?0:1):keys.has('w')-keys.has('s')+forward
+  const lateral=sitting||auto?0:side
+  const stride=dt*(riding?7:run?5.1:keys.has('shift')?3.2:1.58)/Math.max(1,Math.hypot(dir,lateral))
+  const dx=(-Math.cos(h)*dir+Math.sin(h)*lateral)*stride
+  const dy=(Math.sin(h)*dir+Math.cos(h)*lateral)*stride
   let ox=x,oy=y
   if(canStep(x+dx,y+dy)){x+=dx;y+=dy}
   else if(canStep(x+dx,y))x+=dx
   else if(canStep(x,y+dy))y+=dy
   const d=Math.hypot(ox-x,oy-y);if(auto&&!turning&&d===0&&dt>0)follow(false)
-  phase+=Math.sign(dir)*d*(run?2.22:4.08);speed+=((d>0?1:0)-speed)*Math.min(1,dt*12)
+  phase+=(dir<0?-1:1)*d*(run?2.22:4.08);speed+=((d>0?1:0)-speed)*Math.min(1,dt*12)
   let z=Math.max(floor(x,y)+.018,man.position.y+(floor(x,y)-man.position.y)*Math.min(1,dt*22))
   man.position.copy(world(x,y,z));man.rotation.y=-Math.PI/2-h-.069813
   man.animate(phase,speed,now/1000,riding?'ride':sitting?'sit':run?'run':'walk')
@@ -91,13 +95,13 @@ export function walking(T,s,c,o,r,sky,restore){
   else if(entry)$('spawn').value=entry
   document.body.classList.add('walking');man.visible=true;o.enabled=false
   c.fov=61;c.near=.055;c.updateProjectionMatrix();place();restore(true)
-  $('note').textContent='↑ ↓ Walk · ← → Turn · Drag to look · Auto walk to mandap'
+  $('note').textContent='Joystick to move · Drag the scene to look'
   last=performance.now();frame=requestAnimationFrame(tick)
  }
  function exit(){
   if(!man.visible)return
 
-  dismount();cancelAnimationFrame(frame);keys.clear();drag=null;man.visible=false;o.enabled=true
+  dismount();cancelAnimationFrame(frame);resetInput();drag=null;man.visible=false;o.enabled=true
   document.body.classList.remove('walking');restore(false)
  }
  $('walk').onclick=enter;$('return').onclick=exit;$('spawn').onchange=()=>{place();$('spawn').blur()}
@@ -108,14 +112,37 @@ export function walking(T,s,c,o,r,sky,restore){
   if(k==='escape')exit()
   if(['w','a','s','d','shift'].includes(k)){e.preventDefault();if(k!=='shift')follow(false);if(type==='keydown'){if(k==='w'||k==='s'){sitting=false;controls()}keys.add(k)}else keys.delete(k)}
  })
- window.addEventListener('blur',()=>keys.clear())
- for(const b of document.querySelectorAll('#pad button')){
-  b.onpointerdown=e=>{follow(false);if(b.dataset.k==='w'||b.dataset.k==='s'){sitting=false;controls()}b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)}
-  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys.delete(b.dataset.k)
+ window.addEventListener('blur',()=>resetInput())
+ const pad=$('pad'),knob=pad.firstElementChild
+ let pointer=null,forward=0,side=0
+ function center(e){
+  if(e&&e.pointerId!==pointer)return
+  pointer=null;forward=side=0
+  pad.classList.remove('held');knob.style.transform=''
  }
- canvas.addEventListener('pointerdown',e=>{if(man.visible){follow(false);drag=e;canvas.setPointerCapture(e.pointerId)}})
+ function resetInput(){keys.clear();drag=null;center()}
+ function steer(e){
+  if(e.pointerId!==pointer)return
+  const b=pad.getBoundingClientRect(),radius=(b.width-knob.offsetWidth)/2-3
+  const u=e.clientX-b.left-b.width/2,v=e.clientY-b.top-b.height/2
+  const length=Math.hypot(u,v),ratio=Math.min(1,length/radius)
+  const ux=u/(length||1),uy=v/(length||1)
+  const amount=Math.max(0,(ratio-.14)/.86)
+  side=ux*amount;forward=-uy*amount
+  if(amount&&sitting){sitting=false;controls()}
+  knob.style.transform='translate('+ux*radius*ratio+'px,'+uy*radius*ratio+'px)'
+ }
+ pad.onpointerdown=e=>{
+  if(pointer!==null||!man.visible||e.button!==0)return
+  e.preventDefault();follow(false);pointer=e.pointerId;pad.setPointerCapture(pointer)
+  pad.classList.add('held');steer(e)
+ }
+ pad.onpointermove=steer
+ pad.onlostpointercapture=pad.onpointerup=pad.onpointercancel=center
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()})
+ canvas.addEventListener('pointerdown',e=>{if(man.visible&&!drag){follow(false);drag=e;canvas.setPointerCapture(e.pointerId)}})
  canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pointerId){h-=(e.clientX-drag.clientX)*.006;pitch=clip(pitch+(e.clientY-drag.clientY)*.009,-1.4,3.1);drag=e}})
- canvas.addEventListener('lostpointercapture',()=>drag=null)
+ canvas.addEventListener('lostpointercapture',e=>{if(drag?.pointerId===e.pointerId)drag=null})
  function go(name){
   if(!Object.hasOwn(start,name))return
   if(!man.visible){enter(name);return}

@@ -18,7 +18,7 @@ export default {
   }
   if(!/^[\w-][\w.-]*\.(html|js|json|glb|jpg|png|txt)$/.test(name)&&name!=='LICENSE')return new Response('Not found',{status:404})
   url.pathname='/'+name
-  url.search=name==='index.html'?'?tour=32':''
+  url.search=['index.html','visit.js','walk.js','app.js'].includes(name)?'?r34':''
   const cache=caches.default
   const key=new Request(url.href)
   let res=await cache.match(key)
