@@ -9,4 +9,4 @@ const stroll={
 }
 setupMap({views,stroll,button,goView:j=>window.visit.goView(j),ready:()=>!document.getElementById('walk').disabled})
 button.disabled=false
-import('./app.js?r30').catch(window.fallback)
+import('./app.js?r31').catch(window.fallback)
