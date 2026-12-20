@@ -1,12 +1,12 @@
-import {registerBox} from './collision.js?r29'
-import {views} from './destinations.js?r29'
-import {gallery} from './gallery.js?r29'
-import {passages,elevation} from './paths.js?r29'
+import {registerBox} from './collision.js?r30'
+import {views} from './destinations.js?r30'
+import {gallery} from './gallery.js?r30'
+import {passages,elevation} from './paths.js?r30'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r29'
-import {festival} from './festival.js?r29'
+import {walking} from './walk.js?r30'
+import {festival} from './festival.js?r30'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -47,7 +47,7 @@ const slug=n=>n.toLowerCase().replaceAll(' ','-')
 const fromHash=()=>{let j=views.findIndex(v=>slug(v[0])===location.hash.slice(1));return j<0||j===23?17:j}
 current=fromHash()
 
-for(let j of [17,3,5,46,8,47,4,13,50,51,24,25]){
+for(let j of [17,3,5,46,8,47,4,13,50,51,52,24,25]){
  place.add(new Option(({17:'Temple approach',3:'Full complex',11:'Sanctum',24:'Darshan'})[j]||views[j][0],j))
 }
 place.onchange=()=>{const j=+place.value;history.replaceState(null,'','#'+slug(views[j][0]));view(j);place.blur()}
@@ -168,7 +168,7 @@ for(const k of ['town','plants','details','corridor','crowns']){
  }).catch(()=>{if(permanent)return window.fallback();note.textContent='Layer unavailable · '+k})
 }
 const hallLights=[]
-for(const x of [4.6,14,41]){
+for(const x of [1.67,14,41]){
  const lamp=new T.PointLight(0xffdda0,24,15);lamp.position.set(x,6,.0699*x);s.add(lamp);hallLights.push(lamp)
 }
 
@@ -216,6 +216,13 @@ else if(id>=39&&id<=1089||id===1526||id===1527||id>=3720&&id<=8805||m.name.start
 else if(id>=1090&&id<=1525||id>=3382&&id<=3719)lift=(id>=3382&&id<3479||id>=3551&&id<3648)?.7:.86
 else if(id>=2&&id<=29)lift=col==='garden'||col==='dry'?.88:1.45
 else if(id>=8806)lift=col==='check'||col==='marble'?1.45:.86
+// Recess the shrine as a unit. Hold the rear face at -9 and preserve both domes.
+const recess=2.93,axis=Math.PI/45
+if(id===39){
+ geo.rotateY(axis).translate(9,0,0).scale(1-recess/10,1,1).translate(-9,0,0).rotateY(-axis)
+}else if(id>=40&&id<=44||id===1295||id===1501||id>=5445&&id<=6582||col==='murti'||m.name.startsWith('Darshan_')){
+ geo.translate(-recess*Math.cos(axis),0,-recess*Math.sin(axis))
+}
 if(lift)geo.translate(0,lift,0);
 (groups[col]??=[]).push(geo.attributes.position.array);if(geo.attributes.uv)(uvs[col]??=[]).push(geo.attributes.uv.array)})
 for(let col in groups){let ar=groups[col],v=new Float32Array(ar.reduce((n,a)=>n+a.length,0)),k=0;for(let a of ar){v.set(a,k);k+=a.length}let geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(v,3));if(uvs[col]){

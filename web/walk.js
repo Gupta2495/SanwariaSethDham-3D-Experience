@@ -1,8 +1,8 @@
-import {start} from './destinations.js?r29'
-import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r29"
-import {visitor} from './visitor.js?r29'
-import {fleet} from './fleet.js?r29'
-import {freeStep} from './collision.js?r29'
+import {start} from './destinations.js?r30'
+import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r30"
+import {visitor} from './visitor.js?r30'
+import {fleet} from './fleet.js?r30'
+import {freeStep} from './collision.js?r30'
 export function walking(T,s,c,o,r,sky,restore){
  const $=id=>document.getElementById(id),man=visitor(),vehicles=fleet(T,s),keys=new Set(),canvas=r.domElement
  man.visible=false;s.add(man)
@@ -86,7 +86,7 @@ export function walking(T,s,c,o,r,sky,restore){
  function enter(name){
   if(man.visible)return
   free=true
-  const entry=({'parikrama-path':'Parikrama','sanctum-gate':'Mandap','passage':'Gate hall','side-arcade':'North arcade','rear-gallery':'Rear gallery','gallery-murals':'Side corridor','inside-corridor':'Side corridor','right-passage':'Right gate','left-passage':'Left gate','side-exit':'Side exit','main-mandap':'Mandap','round-junction':'Round junction','gate-frontage':'Entrance','north-parking':'Parking','outer-dome':'Outer dome','garden-walk':'Garden','pathway':'Temple approach'})[location.hash.slice(1)]
+  const entry=({'segway-parking':'E-rides','parikrama-path':'Parikrama','sanctum-gate':'Mandap','passage':'Gate hall','side-arcade':'North arcade','rear-gallery':'Rear gallery','gallery-murals':'Side corridor','inside-corridor':'Side corridor','right-passage':'Right gate','left-passage':'Left gate','side-exit':'Side exit','main-mandap':'Mandap','round-junction':'Round junction','gate-frontage':'Entrance','north-parking':'Parking','outer-dome':'Outer dome','garden-walk':'Garden','pathway':'Temple approach'})[location.hash.slice(1)]
   if(start[name])$('spawn').value=name
   else if(entry)$('spawn').value=entry
   document.body.classList.add('walking');man.visible=true;o.enabled=false

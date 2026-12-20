@@ -1,5 +1,5 @@
-import {accessible,elevation} from './paths.js?r29'
-import {freeStep} from './collision.js?r29'
+import {accessible,elevation} from './paths.js?r30'
+import {freeStep} from './collision.js?r30'
 
 export function fleet(T,s){
  const root=new T.Group(),materials=new Map()
@@ -57,9 +57,9 @@ export function fleet(T,s){
   root.add(model)
   position(record,x,y,h,elevation(x,y))
  }
- add(parkScooters,scooter(0x24bfb5),213,1.35,0,.37,.24)
- add(parkScooters,scooter(0xe7942b),213,-1.35,0,.37,.24)
- add(parkScooters,scooter(0xc74761),214.05,1.35,0,.37,.24)
+ add(parkScooters,scooter(0x24bfb5),226,-12,0,.37,.24)
+ add(parkScooters,scooter(0xe7942b),226,-14,0,.37,.24)
+ add(parkScooters,scooter(0xc74761),226,-16,0,.37,.24)
  let mounted
  function blocked(x,y,padding=.17,ignore=mounted){
   return parkScooters.some(record=>{

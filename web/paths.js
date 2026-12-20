@@ -1,9 +1,11 @@
-import {collisionRevision,unblocked} from "./collision.js?r29"
+import {collisionRevision,unblocked} from "./collision.js?r30"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
+const stand=(x,y)=>x>=212&&x<=229.6&&y>=-18&&y<=-10
 export function elevation(x,y){
  const a=Math.abs(y)
+ if(stand(x,y))return .37
  if(x>=-13.3&&x<=-9&&a<=12.1)return 2.22
  if(x>=197&&x<=201&&a<11)return 1.75-.139*Math.min(10,Math.floor((x-197)/.36))
  if(x>=179&&x<197&&a<11)return 1.75
@@ -32,6 +34,23 @@ export function passages(T,s,fest){
   let m=new T.Mesh(new T.BoxGeometry(w,h,d),mats[col]);m.position.set(x,z-h/2,-y);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;root.add(m);return m
  }
  const cream=0xf4e4cc,rose=0xb37458,gold=0xc69076
+ // Flush landing from the recessed doorway to the inner mandap.
+ slab(7.68,0,2.225,3.21,6.6,.055,cream)
+ for(const side of [-1,1])slab(7.68,side*1.81,2.23,3.21,.07,.012,gold)
+ // Three open-front stalls. Keep the through lane and approach clear.
+ slab(222.9,-14,.37,13.8,8,.4,0x687379)
+ slab(229.7,-14,.55,.2,8,.2,cream)
+ for(const y of [-17,-15,-13,-11])slab(226,y,.38,4,.09,.02,0xffebad)
+ slab(228,-14,.38,.09,6,.02,0xffebad)
+ for(const y of [-12,-16])slab(229.7,y,2.65,.12,.12,2.2,0x254447)
+ const board=document.createElement('canvas');board.width=1024;board.height=192
+ const ctx=board.getContext('2d')
+ ctx.fillStyle='#104447';ctx.fillRect(0,0,1024,192)
+ ctx.strokeStyle=ctx.fillStyle='#fff4ce';ctx.lineWidth=6;ctx.strokeRect(9,9,1006,174)
+ ctx.font='bold 88px sans-serif';ctx.textAlign='center';ctx.fillText('P   |   SEGWAY',512,128)
+ const ink=new T.CanvasTexture(board);ink.colorSpace=T.SRGBColorSpace
+ const sign=new T.Mesh(new T.PlaneGeometry(5.12,.96),new T.MeshBasicMaterial({map:ink}))
+ sign.rotation.y=-Math.PI/2;sign.position.set(229.62,2.47,14);root.add(sign)
  // Level rear extension and flush stone inlay around the sanctum
  slab(-11.1,0,2.22,4.4,24.2,1.46,cream)
  slab(-13.18,0,3.04,.14,24,.86,rose)
@@ -84,8 +103,9 @@ function pathSurface(x,y){
  const a=Math.abs(y),near=(X,Y,r)=>Math.hypot(x-X,a-Y)<r
  if(x>=-12.9&&x<=-9&&a<=11.8)return true
  if(x>=-9&&x<12&&a>=9.7&&a<11.85)return true
- if(x>=10.1&&x<=11.75&&a<11.85)return true
- if(x>=2.8&&x<10.1&&a<1.65)return true
+ if(stand(x,y))return true
+ if(x>=6.1&&x<=11.75&&a<11.85)return true
+ if(x>=-.13&&x<10.1&&a<1.65)return true
  if(x>=122&&x<=131&&[14,20,26,32].some(j=>near(126,j,.73)))return false
  if(x>=123&&x<=129&&a>=8.4&&a<32.7)return true
  if(x>=102.55&&x<=129.2&&a>=36.55&&a<55)return false
@@ -188,7 +208,7 @@ export function routeHome(x,y){
 // The portal faces the mandap. Local axes are across the doorway, up, and outward.
 function sanctumPortal(T,root){
  const portal=new T.Group()
- portal.position.set(9,2.22,0);portal.rotation.y=Math.PI/2;root.add(portal)
+ portal.position.set(6.07,2.22,0);portal.rotation.y=Math.PI/2;root.add(portal)
  const blocks=[],round=[],stone=0xf0dbc1,shade=0xcab192,gold=0xe7b95c,silver=0xd5cdc0,dark=0x594330
  const box=(...a)=>blocks.push(a),oval=(...a)=>round.push(a)
  function stroke(x,y,X,Y,z,r,c){
