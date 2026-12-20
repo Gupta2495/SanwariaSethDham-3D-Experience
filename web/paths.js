@@ -3,9 +3,15 @@ import {collisionRevision,unblocked} from "./collision.js?r30"
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
 const stand=(x,y)=>x>=212&&x<=229.6&&y>=-18&&y<=-10
+// R22: the covered approach now runs from the south campus gate (239.5,-118.2) to (207,-67).
+function southApproach(x,y){
+ const ax=239.5,ay=-118.2,dx=-32.5,dy=51.2,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
+ return Math.hypot(x-ax-t*dx,y-ay-t*dy)<4.3
+}
 export function elevation(x,y){
  const a=Math.abs(y)
  if(stand(x,y))return .37
+ if(southApproach(x,y))return .37
  if(x>=-13.3&&x<=-9&&a<=12.1)return 2.22
  if(x>=197&&x<=201&&a<11)return 1.75-.139*Math.min(10,Math.floor((x-197)/.36))
  if(x>=179&&x<197&&a<11)return 1.75

@@ -1,3 +1,7 @@
+# Sanwaliya Seth · R22
+
+Revision 22 (21 Dec 2026) follows the owner's annotated Google Maps screenshot. `reference/context/trace_r22.py` fits the map to the model frame (1.28 m per pixel, 0.25°, mean road error about 2.6 m) and writes `r22_trace.json`: owner outlines (parking lot, west parking, two shopping rows, Yashoda Vihar, New Dharmashala compound), boundary walls (black), gates (red), Toran Dwar and pillared wall (purple), traced streets and built-up land. `town.py` now builds the parking lot and west parking inside those outlines, shopping rows whose shutters and awnings face the parking, the Prasad counter on the lot's east edge, concrete walls with openings at the red gates, open gates at the new south campus gate, New Dharmashala (top-right corner) and Yashoda Vihar, the pillared wall, streets missing from OSM, and houses only on built-up land, each turned to its nearest street. `approach.py` extends the covered pillared approach from the new south gate to the NW gate and drops pillars outside the campus. The Toran Dwar is runtime geometry in `web/toran.js`. Run town.py, plants.py, approach.py, then corridor20.py. The map screenshots are not in the repository.
+
 # Sanwaliya Seth · R21
 
 Revision 21 moves the side exit to the temple shoulder, leaves the east frontage open and links both parking ends with concrete lanes. Parking connections are inferred from the full reference. Run town.py, plants.py, approach.py and corridor20.py then finish21.py on the R19 base. The complete scene is arrival.blend.

@@ -33,6 +33,7 @@ The Worker only serves flat names in `web/`. Subfolders would 404, so **`web/` m
 | `walk.js` | Walk mode: joystick, keyboard, finger look, run, sit, auto walk, ride, follow camera. Own rAF loop while walking. |
 | `visitor.js` | Procedural visitor figure and its walk, run, sit and ride poses. |
 | `fleet.js` | Three Segways at the E-rides stand: mount, ride on roads and paths, park. |
+| `toran.js` | Toran Dwar (double-arch carved gate) on the road from Bhakt Meera Bai Circle; plinths are collision boxes. |
 | `festival.js` | Night shader wash (one injected pass), spot lights and bulb strings. |
 | Vendored | `three.module.min.js`, `GLTFLoader.js`, `OrbitControls.js`, `BufferGeometryUtils.js` (Three.js, see `LICENSE`). |
 
