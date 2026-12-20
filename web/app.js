@@ -62,8 +62,8 @@ let [n,x,y,z,l,a,b]=views[j];a-=.06981;o.target.set(.99756*x+.06976*y,z,.06976*x
 document.querySelectorAll('#tools button').forEach((el,j)=>el.onclick=()=>{if(j===2)return view(current);c.position.sub(o.target).multiplyScalar(j?1.3:.77).add(o.target);o.update()})
 const fest=festival(T,s)
 passages(T,s,fest)
-// Toran Dwar just east of Bhakt Meera Bai Circle (R23, close satellite view). Map frame (-243.5,137.5).
-const toranAt={x:-243.5,z:-137.5,angle:1.4837,span:16}
+// Toran Dwar across the two carriageways, central pier on the median (R24, zoom 21 satellite view). Map frame (-227,138.3).
+const toranAt={x:-227,z:-138.3,angle:1.4155,span:22}
 toranDwar(T,s,fest,toranAt)
 for(const f of toranFootprints(toranAt)){const X=f.x,Y=-f.z;registerBox(.997564*X-.069756*Y,.069756*X+.997564*Y,f.w,f.d,(f.angle??0)+Math.PI/45)}
 gallery(s,fest,render)
