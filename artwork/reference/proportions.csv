@@ -1,0 +1,19 @@
+View,Feature,Photo px,Model px,Photo height,Model height,Photo %,Model %,Similarity %
+Front,Balcony,130,67,539,289,24.1,23.2,96.1
+Front,Upper eave,199,113,539,289,36.9,39.1,94.4
+Front,Hall roof crest,333,169,539,289,61.8,58.5,94.7
+Front,Far flanking spire,319,175,539,289,59.2,60.6,97.7
+Front,Crown width,90,57,539,289,16.7,19.7,84.7
+Front,Facade width,470,271,539,289,87.2,93.8,93.0
+Northeast,Balcony,89,91,306,299,29.1,30.4,95.6
+Northeast,Upper eave,136,153,306,299,44.4,51.2,86.9
+Northeast,Hall roof crest,241,230,306,299,78.8,76.9,97.7
+Northeast,Far flanking spire,192,197,306,299,62.7,65.9,95.2
+Northeast,Crown width,68,56,306,299,22.2,18.7,84.3
+Northeast,Porch to tower offset,231,252,306,299,75.5,84.3,89.6
+Southeast,Balcony,96,69,486,297,19.8,23.2,85.0
+Southeast,Upper eave,162,116,486,297,33.3,39.1,85.3
+Southeast,Hall roof crest,283,191,486,297,58.2,64.3,90.5
+Southeast,Far flanking spire,285,185,486,297,58.6,62.3,94.1
+Southeast,Crown width,84,58,486,297,17.3,19.5,88.5
+Southeast,Porch to tower offset,195,126,486,297,40.1,42.4,94.6
