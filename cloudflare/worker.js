@@ -5,6 +5,17 @@ export default {
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
   const url=new URL(request.url)
   const name=url.pathname==='/'?'index.html':url.pathname.slice(1)
+  if(name==='darshan.mp4'){
+   const headers=new Headers()
+   if(request.headers.has('range'))headers.set('Range',request.headers.get('range'))
+   const film=await fetch(base+name,{method:request.method,headers,cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':600,'400-599':0}}})
+   if(!film.ok)return new Response(null,{status:film.status,headers:film.headers})
+   const out=new Headers(film.headers)
+   out.set('Content-Type','video/mp4')
+   out.set('Cache-Control','public, max-age=300')
+   out.set('Accept-Ranges','bytes')
+   return new Response(film.body,{status:film.status,headers:out})
+  }
   if(!/^[\w-][\w.-]*\.(html|js|json|glb|jpg|png|txt)$/.test(name)&&name!=='LICENSE')return new Response('Not found',{status:404})
   url.pathname='/'+name
   url.search=''
