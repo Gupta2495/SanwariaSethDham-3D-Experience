@@ -96,7 +96,7 @@ for(const side of [-1,1]){
 // Solid rooms are boxes in the temple model. Their flanking corridors stay open.
 registerBox(-5.465,0,7.07,19)
 registerBox(-1.08,0,1.7,6.6)
-registerBox(229.7,-14,.2,8)
+registerBox(216.7,-16,.2,8)
 registerBox(-13.18,0,.14,24)
 for(const side of [-1,1]){
  registerBox(2.07,side*6.4,8,6.2)

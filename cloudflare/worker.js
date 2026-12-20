@@ -26,11 +26,17 @@ export default {
   if(!res){
    const src=await fetch(base+name+url.search,{redirect:'manual'})
    if(!src.ok)return new Response('Asset unavailable',{status:src.status===404?404:502})
-   const headers=new Headers({'Content-Type':types[name.split('.').pop()]||types.txt,'Cache-Control':'public, max-age=60, s-maxage=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
+   const ext=name.split('.').pop()
+   // Large binaries may be shown from the browser cache for a day while they revalidate in the background.
+   const cacheControl=['glb','png','jpg'].includes(ext)?'public, max-age=300, s-maxage=300, stale-while-revalidate=86400':'public, max-age=60, s-maxage=300'
+   const headers=new Headers({'Content-Type':types[ext]||types.txt,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
    if(src.headers.has('etag'))headers.set('ETag',src.headers.get('etag'))
    res=new Response(src.body,{headers})
    ctx.waitUntil(cache.put(key,res.clone()))
   }
+  // Answer revalidation with 304 so returning visitors do not download the 15 MB model again.
+  const tag=res.headers.get('ETag'),asked=request.headers.get('If-None-Match')
+  if(tag&&asked&&asked.split(',').some(t=>t.trim().replace(/^W\//,'')===tag.replace(/^W\//,'')))return new Response(null,{status:304,headers:res.headers})
   return request.method==='HEAD'?new Response(null,{headers:res.headers}):res
  }
 }

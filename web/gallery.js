@@ -35,7 +35,7 @@ export function gallery(scene,fest,render){
    map.needsUpdate=true
   });render()
  }
- sheet.src='./krishna.png'
+ sheet.src='./krishna.jpg'
  const blush=0xe3b69e,cream=0xffe5ba,red=0xb97461
  function pier(x,y,top=5.12,r=.49){
   pillars.push([x,1.75,-y,r,top-1.75,r,blush,0])

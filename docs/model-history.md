@@ -1,3 +1,20 @@
+# Sanwaliya Seth · R24
+
+Revision 24 (21 Dec 2026) re-measures the owner's highlighted spots on Google satellite views at zoom 20 and 21 (0.085 to 0.17 m per pixel), each registered to the model by feature matching. The measured lines live in `artwork/reference/context/r24_hand.json` (coordinates only).
+- Toran Dwar road: two carriageways with a planted median that starts behind the Toran's central pier: pillar, planted bed, pillar, every 4.2 m for 177 m, in the rhythm of the pillars on the temple-entrance semicircle. The carved pillared wall runs on the south edge, 13 m from the median. The Toran moved 16 m east onto the median and widened to 22 m.
+- The provisional lanes that crossed the Yashoda plaza, the temple and the south field are gone. Measured streets replace them: the New Dharmashala road (about 15 m south of the old one), the south-gate road, the road behind the temple and the lane east of Yashoda Vihar. The plaza south of Yashoda is paved.
+- Boundary walls near the temple are measured: the south boundary from the south gate to the temple's south-west corner, the campus west wall from the north-west gate to the temple's north wall, and the plaza's west wall. Each one meets the temple compound.
+- Yashoda Vihar's entrance is on its east front, facing the campus exit gate. The New Dharmashala gate is at the compound's north-east corner, off the road.
+- Bharat Plaza is a courtyard block south of the Toran road. The New Dharmashala outline fits the satellite (117 m front). Houses keep off the measured roads, plazas and compounds, and no two houses overlap.
+
+# Sanwaliya Seth · R23
+
+Revision 23 (21 Dec 2026) corrects R22 against close Google satellite views (zoom 19), each registered to the owner's map by feature matching (0.31 m per pixel) and so to the model frame. The covered approach now follows the real route: a straight dark-roofed double corridor from the south campus gate (map X 228) and the two white canopies curving north-west to the NW gate, lanes 7.8 m either side of the centreline (`CENTRE` in approach.py, `approachLine` in paths.js). The E-rides stand moved 13 m west, clear of the corridor. Parking blocks, bays, the three tree rows and Meera Rangmanch follow the real 81 degree block axis; market stall rows run on the same axis. The Toran Dwar sits just east of Bhakt Meera Bai Circle and its pillared wall runs on the south edge of the Toran road. Traced streets keep clear of the approach and the pillared wall, and no houses stand on the open campus land or the Toran road. The satellite views are not in the repository.
+
+# Sanwaliya Seth · R22
+
+Revision 22 (21 Dec 2026) follows the owner's annotated Google Maps screenshot. `reference/context/trace_r22.py` fits the map to the model frame (1.28 m per pixel, 0.25°, mean road error about 2.6 m) and writes `r22_trace.json`: owner outlines (parking lot, west parking, two shopping rows, Yashoda Vihar, New Dharmashala compound), boundary walls (black), gates (red), Toran Dwar and pillared wall (purple), traced streets and built-up land. `town.py` now builds the parking lot and west parking inside those outlines, shopping rows whose shutters and awnings face the parking, the Prasad counter on the lot's east edge, concrete walls with openings at the red gates, open gates at the new south campus gate, New Dharmashala (top-right corner) and Yashoda Vihar, the pillared wall, streets missing from OSM, and houses only on built-up land, each turned to its nearest street. `approach.py` extends the covered pillared approach from the new south gate to the NW gate and drops pillars outside the campus. The Toran Dwar is runtime geometry in `web/toran.js`. Run town.py, plants.py, approach.py, then corridor20.py. The map screenshots are not in the repository.
+
 # Sanwaliya Seth · R21
 
 Revision 21 moves the side exit to the temple shoulder, leaves the east frontage open and links both parking ends with concrete lanes. Parking connections are inferred from the full reference. Run town.py, plants.py, approach.py and corridor20.py then finish21.py on the R19 base. The complete scene is arrival.blend.

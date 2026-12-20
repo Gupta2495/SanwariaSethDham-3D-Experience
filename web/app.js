@@ -7,6 +7,7 @@ import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
 import {walking} from './walk.js?r34'
 import {festival} from './festival.js?r30'
+import {toranDwar,toranFootprints} from './toran.js?r30'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -61,6 +62,10 @@ let [n,x,y,z,l,a,b]=views[j];a-=.06981;o.target.set(.99756*x+.06976*y,z,.06976*x
 document.querySelectorAll('#tools button').forEach((el,j)=>el.onclick=()=>{if(j===2)return view(current);c.position.sub(o.target).multiplyScalar(j?1.3:.77).add(o.target);o.update()})
 const fest=festival(T,s)
 passages(T,s,fest)
+// Toran Dwar across the two carriageways, central pier on the median (R24, zoom 21 satellite view). Map frame (-227,138.3).
+const toranAt={x:-227,z:-138.3,angle:1.4155,span:22}
+toranDwar(T,s,fest,toranAt)
+for(const f of toranFootprints(toranAt)){const X=f.x,Y=-f.z;registerBox(.997564*X-.069756*Y,.069756*X+.997564*Y,f.w,f.d,(f.angle??0)+Math.PI/45)}
 gallery(s,fest,render)
 s.add(new T.HemisphereLight(0xfff9ed,0xb2a493,1.65));let sun=new T.DirectionalLight(0xfff4da,2.2);sun.position.set(80,100,65);s.add(sun)
 sun.target.position.set(81,0,5.66);sun.position.set(161,100,70);s.add(sun.target)
