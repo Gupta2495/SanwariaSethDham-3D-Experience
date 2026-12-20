@@ -1,31 +1,49 @@
 # Sanwaria Seth Dham 3D Experience
 
-Explore Sanwaliya Seth Temple in Mandphiya, Rajasthan. [Original hosted version](https://sanwaliya-explorer.ng241.chatgpt.site/)
+A walkable 3D reconstruction of Shri Sanwaliya Seth Temple, Mandphiya (Rajasthan), part of **Nivant Spaces** by Nivant Digitech.
 
-## Run locally
+- Landing page: https://spaces.nivantdigitech.com
+- 3D visit: https://spaces.nivantdigitech.com/sanwaliya-seth
+- 36 s film: https://spaces.nivantdigitech.com/flight.html
 
-Open this folder in Claude Code or a terminal. Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8080 in a WebGL 2 browser. No build or npm installation is needed. The map loads independently of 3D. Use the Map search to choose a viewpoint or walking start. Move with arrow keys or WASD, drag to look, and use Shift for faster steps.
+Orbit the temple by day or night, jump to viewpoints from the map, or walk the grounds with a joystick or keyboard: free roam with collisions, run, sit, auto walk to darshan, and ride a Segway from the E-rides stand. `?drawing=0` opens orthographic site drawings for review markup.
 
-## Project layout
+## Quick start
 
-- `web/` contains the exact static deployment from revision 84c8c0cf, including Three.js, the GLB, map, textures and runtime additions.
-- `artwork/model/arrival.blend` is the assembled Blender study. The earlier review scene, OBJ/MTL, component GLBs, Sculta models, materials and authoring scripts are alongside it. Browser code adds later gallery and ground changes.
-- `artwork/reference/context/` contains mapping inputs. Camera data and the darshan texture are in artwork/cameras and artwork/renders.
-- `docs/model-history.md` records earlier design stages. Some scripts expect intermediate builds or installed authoring tools. They are not required to serve the current scene.
-- `npm test` uses Node 22+ with no installed dependencies. It checks the map and simulates visitor routes using the actual GLB with mocked browser APIs. Test graphics separately on a WebGL device.
+```sh
+npm test     # Node 22+, nothing to install
+npm start    # http://127.0.0.1:8080/index.html
+```
 
-## Production deployment
+No build step. Plain ES modules and Three.js are vendored in `web/`.
 
-[Open the Cloudflare site](https://sanwariasethdham-3d-experience.gupta-nikhilesh24.workers.dev/)
+## Deploying
 
-The Cloudflare Worker serves files from the public GitHub main branch under web/. Push site updates to main. Cloudflare caches files for five minutes and GitHub can add propagation time. There is no Pages build. Keep the repository public. To change the Worker itself, deploy cloudflare/worker.js separately to sanwariasethdham-3d-experience.
+**Merging to `main` publishes the site within about 5 minutes.** The Cloudflare Worker serves `web/` straight from this public repository. Work on a branch, run `npm test` (CI runs it too), and merge only approved changes. The Worker code in `cloudflare/` is deployed separately. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
-## Optional migration to Cloudflare Pages
+## Layout
 
-Use Gupta2495/SanwariaSethDham-3D-Experience as the source. To publish an extracted ZIP from a Mac with the GitHub CLI authenticated, run `bash scripts/publish.sh`. Existing clones can use ordinary Git pushes.
+| Path | Contents |
+|---|---|
+| `web/` | The deployed site. **Must stay flat** (the Worker serves only top-level names). |
+| `cloudflare/worker.js` | Routing, caching and range requests for spaces.nivantdigitech.com |
+| `artwork/model/` | Blender scenes (`arrival.blend` is current), Sculta sources, Python generators, exported GLBs and layers |
+| `artwork/renders/`, `artwork/reference/`, `artwork/cameras/` | Development renders, owner and map references, camera data |
+| `production/cine/` | GPU camera-path recorder for films (used for the Pandora Box episode) |
+| `production/flight/` | Ray-traced 36 s flight and the original portrait master |
+| `tests/` | `npm test` suites; `tests/browser/` Playwright checks |
+| `tools/review/` | Historical review scripts (see docs/ARCHIVE.md) |
+| `docs/` | Architecture, operations, testing, status, assets, model history, review PDFs |
 
-In Cloudflare Workers & Pages create a Pages project with Git integration. Authorize only this repository, select main, framework None, leave the build command empty, set the output directory to web and leave the root at the repository root. Suggested project name is sanwariasethdham-3d-experience. Set build watch paths to web/* to skip artwork-only changes. Use branch previews for review. Test the assigned pages.dev URL in a signed-out browser, including /#rear-gallery, Darshan, day/night, map search and walking. Keep the original hosting until the new deployment is verified.
+## Documentation
+
+- [docs/STATUS.md](docs/STATUS.md): current state, review findings, decisions, roadmap. **Start here.**
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, coordinates, how the Blender model and runtime changes combine.
+- [docs/OPERATIONS.md](docs/OPERATIONS.md): setup, deployment, Worker, model regeneration, rendering.
+- [docs/TESTING.md](docs/TESTING.md): automated tests and the 20-point manual checklist.
+- [docs/ASSETS.md](docs/ASSETS.md): what every asset is and which copy is authoritative.
+- [docs/model-history.md](docs/model-history.md), [docs/ARCHIVE.md](docs/ARCHIVE.md): design revisions and archived material.
 
 ## Credits
 
-Three.js and its bundled utilities are covered by web/LICENSE. See web/materials.txt for Poly Haven CC0 materials. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. This is an artistic reconstruction with approximate routes, not a navigation guide. No blanket reuse license is granted for other artwork or devotional imagery.
+Three.js and its bundled utilities are covered by `web/LICENSE`. See `web/materials.txt` for Poly Haven CC0 materials. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. This is an artistic reconstruction with approximate routes, not a navigation guide. No blanket reuse licence is granted for other artwork or devotional imagery.
