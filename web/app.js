@@ -1,13 +1,13 @@
-import {registerBox} from './collision.js?r30'
-import {views} from './destinations.js?r30'
-import {gallery} from './gallery.js?r30'
-import {passages,elevation} from './paths.js?r30'
+import {registerBox} from './collision.js?r35'
+import {views} from './destinations.js?r35'
+import {gallery} from './gallery.js?r35'
+import {passages,elevation} from './paths.js?r35'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r34'
-import {festival} from './festival.js?r30'
-import {toranDwar,toranFootprints} from './toran.js?r30'
+import {walking} from './walk.js?r35'
+import {festival} from './festival.js?r35'
+import {toranDwar,toranFootprints} from './toran.js?r35'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -142,7 +142,7 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r21').then(res=>res.json()).then(rows=>{
+ fetch(k+'.json?r35').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false

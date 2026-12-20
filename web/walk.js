@@ -1,8 +1,8 @@
-import {start} from './destinations.js?r30'
-import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r30"
-import {visitor} from './visitor.js?r30'
-import {fleet} from './fleet.js?r30'
-import {freeStep} from './collision.js?r30'
+import {start} from './destinations.js?r35'
+import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r35"
+import {visitor} from './visitor.js?r35'
+import {fleet} from './fleet.js?r35'
+import {freeStep} from './collision.js?r35'
 export function walking(T,s,c,o,r,sky,restore){
  const $=id=>document.getElementById(id),man=visitor(),vehicles=fleet(T,s),keys=new Set(),canvas=r.domElement
  man.visible=false;s.add(man)
