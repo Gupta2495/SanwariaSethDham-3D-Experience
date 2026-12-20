@@ -23,7 +23,7 @@ Compact state for a new Claude Code or Codex session. Update it whenever somethi
 | M3 | Medium | Any resize (phone rotation, mobile URL bar) resets the camera to the current viewpoint, discarding the user's orbit. | Not changed (affects approved behaviour). |
 | M4 | Medium | `production/cine/cine.mjs` reaches into `app.js` variables (`c,o,r,s,T,render,view,views,current`). | Documented in its README. |
 | M5 | Medium | Collision boxes, surface heights and routes are hand-placed coordinates spread over `collision.js`, `paths.js`, `gallery.js` and `fleet.js`. | Accepted. `galleryLayout` keeps gallery walls and barriers in one place; tests cover routes. |
-| L1 | Low | `town.json` downloaded twice (map without `?r21`). | Fixed |
+| L1 | Low | `map.js` requested `town.json` without `?r21`, a separate cache entry from the scene's copy. | Fixed (same URL; both first-load fetches still start together) |
 | L2 | Low | The visitor figure built 60 geometries and 60 materials for 15 shapes and 8 colours. | Fixed (shared) |
 | L3 | Low | On short landscape phones the zoom tools touched the Watch tour pill. | Fixed |
 | L4 | Low | `scripts/publish.sh` was a first-import script that pushes straight to `main` (a deploy) with an outdated file list. | Removed |
