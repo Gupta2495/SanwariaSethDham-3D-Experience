@@ -34,9 +34,9 @@ export function toranDwar(T, scene, fest, opts) {
     fest.wash(m);
     return m;
   };
-  const mBase = mk('#e3b9a4', 0.92);
-  const mCarve = mk('#d4a58f', 0.95);
-  const mCrest = mk('#efcdb9', 0.9);
+  const mBase = mk('#e8c8b4', 0.92);   // R26: pale pink stone as in the owner's photo
+  const mCarve = mk('#dbb39f', 0.95);
+  const mCrest = mk('#f1d6c4', 0.9);
   const mGold = mk('#d9a441', 0.55);
 
   const cache = {};
@@ -77,8 +77,11 @@ export function toranDwar(T, scene, fest, opts) {
     hole.moveTo(x0, 0);
     hole.lineTo(x1, 0);
     hole.lineTo(x1, SPRING);
-    // Slightly squashed round arch: ellipse arc if the lintel limits the radius.
-    hole.absellipse(cx, SPRING, openW / 2, r, 0, Math.PI, false);
+    // R26: cusped (scalloped) arch as in the owner's photo: seven lobes round the arch.
+    for (let i = 0; i <= 84; i++) {
+      const t = Math.PI * i / 84, lobe = 1 - 0.07 * Math.abs(Math.sin(7 * t));
+      hole.lineTo(cx + Math.cos(t) * openW / 2 * lobe, SPRING + Math.sin(t) * r * lobe);
+    }
     hole.lineTo(x0, 0);
     face.holes.push(hole);
   }
@@ -107,7 +110,21 @@ export function toranDwar(T, scene, fest, opts) {
   crest.lineTo(-crestW / 2, 0);
   const crestGeo = new T.ExtrudeGeometry(crest, { depth: crestD, bevelEnabled: false, curveSegments: 16 });
   crestGeo.translate(0, 0, -crestD / 2);
-  for (const cx of openCentres) add(crestGeo, mCrest, cx, topY, 0);
+  for (const cx of openCentres) {
+    add(crestGeo, mCrest, cx, topY, 0);
+    // carved relief: an inner half-disc and a lotus boss on both faces
+    const inner = new T.Shape();inner.moveTo(-crestW * 0.34, 0);inner.absellipse(0, 0, crestW * 0.34, crestH * 0.68, Math.PI, 0, true);inner.lineTo(-crestW * 0.34, 0);
+    const innerGeo = geo('crestIn', () => { const g = new T.ExtrudeGeometry(inner, { depth: crestD + 0.16, bevelEnabled: false, curveSegments: 14 }); g.translate(0, 0, -(crestD + 0.16) / 2); return g; });
+    add(innerGeo, mCarve, cx, topY + 0.02, 0);
+    add(cyl(0.32, 0.32, crestD + 0.3, 14), mGold, cx, topY + crestH * 0.34, 0).rotation.x = Math.PI / 2;
+  }
+  // R26: bollard row across both openings, on the approach side and the road side
+  const mYel = mk('#e8b820', 0.6), mBlk = mk('#2a2a2a', 0.7);
+  for (const cx of openCentres) for (let k = -2; k <= 2; k++) for (const sz of [-1, 1]) {
+    const bx = cx + k * openW / 5.5, bz = sz * (FACE_D / 2 + 3.2);
+    add(cyl(0.11, 0.13, 0.9, 10), mYel, bx, 0.45, bz);
+    add(cyl(0.115, 0.115, 0.16, 10), mBlk, bx, 0.62, bz);
+  }
 
   // ---- Chhatris above the two outer piers and the central pier ----
   const postGeo = box(0.12, 1.0, 0.12);

@@ -1,4 +1,4 @@
-import {galleryLayout} from './collision.js?r37'
+import {galleryLayout} from './collision.js?r38'
 import * as T from './three.module.min.js'
 // Repeating gallery bays with original painted flute and peacock motifs.
 export function gallery(scene,fest,render){

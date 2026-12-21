@@ -1,13 +1,13 @@
-import {registerBox} from './collision.js?r37'
-import {views} from './destinations.js?r37'
-import {gallery} from './gallery.js?r37'
-import {passages,elevation} from './paths.js?r37'
+import {registerBox} from './collision.js?r38'
+import {views} from './destinations.js?r38'
+import {gallery} from './gallery.js?r38'
+import {passages,elevation} from './paths.js?r38'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r37'
-import {festival} from './festival.js?r37'
-import {toranDwar,toranFootprints} from './toran.js?r37'
+import {walking} from './walk.js?r38'
+import {festival} from './festival.js?r38'
+import {toranDwar,toranFootprints} from './toran.js?r38'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -143,7 +143,7 @@ const layerMeshes={}
 const reliefColors={d9aa8d:'dfb59f',efc6a5:'edc7b0',ac7964:'ba8775',d2c3a4:'deb39e',ac9679:'c49581',d6c09c:'e7bea8'}
 const stonePalette={creamEdge:0xf5d294,creamDrum:0xffefce,stone:0xdfb59f,sand:0xdfb59f,arch:0xeac0a9,rib:0xca9884,plinth:0xe2b49d,trim:0xeec9b1,boss:0xe9baa2,terrace:0xd5aa96,link:0xd7a993,joint:0xa77969,cover:0xdfb59f,roundroof:0xffe6b8,ivory:0xeac2ad,grille:0xbc8972,entryGate:0xbc8972,edge:0xd0a28a,gold:0xe5b599,brass:0xcc9880}
 
-const ground=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshStandardMaterial({color:0x799559,roughness:1}))
+const ground=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshStandardMaterial({color:0xc2ae88,roughness:1})   /* R26: dusty ground as on the satellite */)
 ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;s.add(ground)
 s.fog=null
 const sky=new T.Mesh(new T.SphereGeometry(19000,40,24),new T.ShaderMaterial({
@@ -158,7 +158,7 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r37').then(res=>res.json()).then(rows=>{
+ fetch(k+'.json?r38').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false

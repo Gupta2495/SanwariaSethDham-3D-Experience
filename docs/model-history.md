@@ -223,3 +223,12 @@ Before fixing proportions, check a recent oblique flight or measured elevation f
 See [local roads](reference/context/arrival.svg) and [gate study](reference/context/entry.svg). P is OSM 1228404879, centred at approximately 24.66363 N, 74.40203 E. Straight distances from P are 274 m to the worship pin, 320 m to the proposed gate and 341 m to the circle. Road 905735644 is about 6.55 km from the Bagund junction to the circle. Road 905735647 measures about 645 m from the east side of the circle to the point opposite the model gate. Neither constitutes confirmed visitor routing. The 2023 capacity tag of 200 is historical. The [New Year 2026 event map](https://www.instagram.com/p/DS5qdr-k2DU/) is a reference link only. No licence identified.
 
 Open model/arrival.blend for the terrain, parking study layer, roads and the review cameras. To regenerate run access.py then drape.py in Blender from model/ after review.py. The parking overlay is raised 35 cm for visibility. The four additional 1200 × 800 review images use 3 Cycles samples. East gate G to garden opening A is 62 m. A to top step S is approximately 69 m. S to T is approximately 57 m. These are model dimensions. The forecourt, missing side connections, land between parking and gate and queue routes require further evidence.
+## R27 (21 Dec 2026, branch r25-review-pins only, not on main or the live site)
+Architect review v2 changes:
+- Queue corridor south of the canopies is now raised bridges: decks 5 m up on paired piers every 7 m, parapets, slate-blue ribbed roof, open underneath, ramps at both ends (approach.py `deck()`).
+- Ground and far fields are dusty tan and ochre strips, not lawn (app.js, town.py).
+- Toran Dwar: pale pink stone, cusped arches, carved crest discs, bollards on both sides, concrete forecourt apron.
+- Walls 2.6 m grey-white with coping and pilasters; new north parking wall with two gate openings; gates have no loose leaves; broken r22 wall pieces in the east field removed.
+- South road dead-end joined (R_sw); market cut by four north-south shop lanes with awnings; hotel frontage south of the Toran road.
+- Shed and counter roofs coloured, walls neutral; barrel-vault striped shed east of the bridges with a tree line; bus yard dusty with a shelter.
+- Window bands on large blocks. Asset versions ?r38.

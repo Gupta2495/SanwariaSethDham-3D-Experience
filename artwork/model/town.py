@@ -33,7 +33,9 @@ def _lerp(P,x):
 def _tor_north(x):  # north edge of the Toran road's north carriageway at map x
  u=(x-TC[0])/TD[0];return tor(u,10.5)[1]
 MARKET=[(x,_lerp(HAND['R_pk'],x)-5.5) for x in (-160,-28)]+[(x,_tor_north(x)+1) for x in (-28,-160)]
-NO_TOWN=[TORAN_CORR,MARKET]+[HAND[k] for k in ('plaza','bharat_plaza','new_dharmshala','nd_cottages','south_field','yashoda')]+HAND['no_houses']+[HAND['bus_stand']['yard']]
+_u=lambda x:(x-TC[0])/TD[0]
+HOTEL_ROW=[tor(_u(-160),-15),tor(_u(-45),-15),tor(_u(-45),-41),tor(_u(-160),-41)]   # R26: hotels behind the pillared wall
+NO_TOWN=[TORAN_CORR,MARKET,HOTEL_ROW]+[HAND[k] for k in ('plaza','bharat_plaza','new_dharmshala','nd_cottages','south_field','yashoda')]+HAND['no_houses']+[HAND['bus_stand']['yard']]
 def in_core_block(x,y,pad=0):
  return any(in_poly(P,x+dx,y+dy) for P in NO_TOWN for dx,dy in ((0,0),(pad,0),(-pad,0),(0,pad),(0,-pad)))
 def _near_approach(x,y):
@@ -96,7 +98,7 @@ for x,y,w,d,deg in ND['gardens']:
  for k in range(5):
   gx,gy=x+(k-2)*w/5*math.cos(t),y+(k-2)*w/5*math.sin(t)
   add(gx,gy,1.5,.35,.35,3,0,'695a47');add(gx,gy,3.9,2.8,2.8,2.4,0,rng.choice(['4f7a3a','5d8a42','467036']))
-for x,y,w,d,deg in ND['sheds']:add(x,y,3,w,d,6,math.radians(deg),'5f7fa6')
+for x,y,w,d,deg in ND['sheds']:add(x,y,2.8,w,d,5.6,math.radians(deg),'ddd5c6');add(x,y,5.75,w+.6,d+.6,.3,math.radians(deg),'5f7fa6')
 # R25: Yashoda Vihar dharmashala, its real outline (the old yard shells in temple.glb are hidden by app.js).
 YB=HAND['yashoda_block'];_ya=math.radians(YB['deg'])
 def _in_court(u,v):return any(u1<=u<=u2 and v1<=v<=v2 for u1,u2,v1,v2 in YB['courts'])
@@ -108,41 +110,58 @@ for u1,u2,v1,v2 in YB['parts']:
    u=u1+1+k*2;inside_=u<u2 and not _in_court(u,v)
    if inside_ and run is None:run=u-1
    if (not inside_ or u+2>=u2) and run is not None:
-    e=u+1 if inside_ else u-1;at(*YB['c'],_ya,(run+e)/2,v,YB['h']/2,e-run,4.02,YB['h'],'dccbb0');at(*YB['c'],_ya,(run+e)/2,v,YB['h']+.15,e-run,4.02,.3,'eee3cf');run=None
+    e=u+1 if inside_ else u-1;at(*YB['c'],_ya,(run+e)/2,v,YB['h']/2,e-run,4.02,YB['h'],'e8cfc2');at(*YB['c'],_ya,(run+e)/2,v,YB['h']+.15,e-run,4.02,.3,'eee3cf');run=None
   v+=4
 for u1,u2,v1,v2 in YB['courts']:at(*YB['c'],_ya,(u1+u2)/2,(v1+v2)/2,.06,u2-u1,v2-v1,.12,'b9ae9c')
 def _strip(p,q,w,z,h,col):add((p[0]+q[0])/2,(p[1]+q[1])/2,z,math.dist(p,q),w,h,math.atan2(q[1]-p[1],q[0]-p[0]),col)
-_poly_cg=HAND['cleared_ground'];add(296,51,-.06,68,72,.16,0,'cdbb98')
+_poly_cg=HAND['cleared_ground'];add(303,42,-.06,84,90,.16,0,'d6c6a4')
 # R25: bus stand north-west of Bhakt Meera Bai Circle: paved yard, office and parked buses.
 BS=HAND['bus_stand']
 def _poly_box(P,z,h,col):
  cx=sum(p[0] for p in P)/4;cy=sum(p[1] for p in P)/4;t=math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0])
  w=(math.dist(P[0],P[1])+math.dist(P[2],P[3]))/2;d=(math.dist(P[1],P[2])+math.dist(P[3],P[0]))/2;add(cx,cy,z,w,d,h,t,col);return cx,cy,t,w,d
-_cx,_cy,_t,_w,_d=_poly_box(BS['yard'],-.07,.2,'b9b2a6')
+_cx,_cy,_t,_w,_d=_poly_box(BS['yard'],-.07,.2,'c9b693')
 _poly_box(BS['building'],4,8,'e6e1d6');_poly_box(BS['building'],8.2,.4,'c8c2b5')
+for k in range(6):   # R26: shelter roof on posts, buses in bays beside the office
+ sx,sy=-372+k*5.2,281-k*2.6
+ for q in (-1,1):add(sx+q*6.5*math.sin(_t),sy-q*6.5*math.cos(_t),2.2,.3,.3,4.4,_t,'8e9296')
+add(-359,274.5,4.5,30,15,.25,_t,'c8ced2')
 for k in range(7):
- for r in (-1,1):
-  bx,by=_cx+(k-3)*4.6*math.cos(_t)+r*9*math.sin(_t),_cy+(k-3)*4.6*math.sin(_t)-r*9*math.cos(_t)
+ for r in (-1,):
+  bx,by=-388+k*4.6*math.cos(_t)+r*14*math.sin(_t),285+k*4.6*math.sin(_t)-r*14*math.cos(_t)
   if rng.random()<.8:add(bx,by,1.7,2.6,11,3.1,_t,rng.choice(['c0392b','2e6da4','e0a33a','dddddd','3e8e5e']));add(bx,by,3.3,2.5,10.6,.15,_t,'f1f1f1')
 for p,q,w in HAND['shop_strip_west']:_strip(p,q,w,2.2,4.4,'e9e6df') if '_strip' in globals() else None
 # R25: east of the parking: Prasad counter, its sheds and walkway, and the Vaid Vidyalaya rest house.
 EP=HAND['east_of_parking']
 def _strip_unused(p,q,w,z,h,col):add((p[0]+q[0])/2,(p[1]+q[1])/2,z,math.dist(p,q),w,h,math.atan2(q[1]-p[1],q[0]-p[0]),col)
 _strip(*EP['walkway'][:2],EP['walkway'][2],.03,.16,'d9d2c4')
-_strip(*EP['shed_orange'][:2],EP['shed_orange'][2],2.6,5.2,'c4875a')
-_strip(*EP['shed_dark'][:2],EP['shed_dark'][2],2.6,5.2,'465161')
-_poly_box(EP['prasad_counter'],3,6,'3f4652');_poly_box(EP['prasad_counter'],6.2,.4,'59616d')
+_strip(*EP['shed_orange'][:2],EP['shed_orange'][2],2.3,4.6,'ddd5c6');_strip(*EP['shed_orange'][:2],EP['shed_orange'][2]+.8,4.75,.25,'c4875a')
+_strip(*EP['shed_dark'][:2],EP['shed_dark'][2],2.3,4.6,'ddd5c6');_strip(*EP['shed_dark'][:2],EP['shed_dark'][2]+.8,4.75,.25,'4f6077')
+_poly_box(EP['prasad_counter'],2.8,5.6,'e2d9c8');_poly_box(EP['prasad_counter'],5.75,.35,'4f6077')
 VV=EP['vaid_vidyalaya'];_poly_box(VV['wall'],.03,.1,'c9c1ad')
 for (x1,y1),(x2,y2) in zip(VV['wall'],VV['wall'][1:]+VV['wall'][:1]):_strip((x1,y1),(x2,y2),.3,1.1,2.2,'d8cfc0')
 for x,y,w,d in VV['wings']:add(x,y,4,w,d,8,math.radians(-1),'d9cdb8');add(x,y,8.2,w+.4,d+.4,.4,math.radians(-1),'6f8fc0')
 for gx,gy in [(150,225),(160,228),(170,225),(178,230),(150,215),(175,216)]:add(gx,gy,1.5,.35,.35,3,0,'695a47');add(gx,gy,4,3.4,3.4,2.8,0,'4f7a3a')
 # R24: Bharat Plaza / Shri Sanwaliya Seth Mandaphiya, the courtyard block south of the Toran road.
 court(-200,95.5,73,46,math.radians(-8.9))
+# R26: hotel frontage south of the Toran road, a continuous street wall behind the pillared wall.
+_uu=_u(-158)
+while _uu<_u(-47):
+ w=rng.choice([9,11,12,14]);hh=rng.choice([10,13,13,16,16,19]);x,y=tor(_uu+w/2,-25)
+ add(x,y,hh/2,w-.3,18,hh,_ta,rng.choice(['e6d8c6','ead6cb','d9cfc0','e3cfc0','d4cbbf']));add(x,y,hh+.15,w,18.3,.3,_ta,'b7ab9b')
+ if rng.random()<.6:add(x+2,y-3,hh+1,2.4,2.4,1.6,_ta,'2f3133')
+ _uu+=w
+# R26: concrete apron in front of the Toran Dwar.
+add(*tor(-18,0),-.074,30,27,.2,_ta,'cfc8ba')
 # The paired yard shells in temple.glb correspond to Yashoda Vihar and Bhojanshala.
 
-add(286,-78,4.6,30,84,.55,0,'bdc6c4')
+# R26: the big shed east of the corridor has a white and grey striped barrel-vault roof.
+for k,(dx,dz,w) in enumerate([(0,6.9,9),(7,6.4,6),(-7,6.4,6),(11.6,5.3,5),(-11.6,5.3,5),(14.2,3.8,3),(-14.2,3.8,3)]):
+ for j in range(21):
+  y=-114+j*4;add(286+dx,y+2,dz,w+.2,4.02,.4,0,'f2f2ee' if j%2 else '9aa2a6')
 for y in range(-114,-36,7):
- for x in (272,300):add(x,y,2.2,.58,.58,4.45,0,'898d8b')
+ for x in (272,300):add(x,y,1.9,.58,.58,3.8,0,'898d8b')
+for y in range(-108,4,9):add(256,y,1.6,.35,.35,3.2,0,'695a47');add(256,y,4.2,3.6,3.6,3,0,rng.choice(['4f7a3a','5d8a42','467036']))
 def near(x,y,r):
  for X,Y,z,w,d,h,t,col in roads:
   u,v=x-X,y-Y
@@ -275,7 +294,9 @@ def stall_row(x,y,i,j):
 # R25: the market block (between the parking road and the Toran road), lanes as on the satellite view.
 def market_cell(x,y,i,j):
  if not in_poly(MARKET,x,y) or near(x,y,3):return
- if round(i/7.8)%5==4 or round(j/11)%4==3:return            # north-south lanes and one cross lane
+ if any(abs(x-L)<3.6 for L in HAND['market_lanes_x']):return   # R26: the four north-south shop lanes
+ for L in HAND['market_lanes_x']:
+  if 3.6<=abs(x-L)<8.5:add(x-math.copysign(3.9,x-L),y,2.9,1.5,9.8,.12,_ta+math.pi/2,rngR.choice(['c0504d','3f7f8f','d39a3a','6c8c3c','b5651d','2e6da4']))
  h=rngR.choice([4.2,5.8,7.6,7.6,10.4]);add(x,y,h/2,7.4,10.6,h,_ta+math.pi/2,rngR.choice(['cdbfa9','d6c7ae','c4b59c','dccdb4','bfb19a']))
  add(x,y,h+.1,7.7,10.9,.2,_ta+math.pi/2,rngR.choice(['a89a88','8f8476','5b7fa8','b8aa94','6d88a6']))
  # shop shutters on the Toran road front
@@ -283,6 +304,11 @@ def market_cell(x,y,i,j):
 _mc=[sum(p[0] for p in MARKET)/4,sum(p[1] for p in MARKET)/4]
 fill(MARKET,_ta+math.pi/2,(4,4),lambda x,y,i,j:add(x,y,-.075,4.05,4.05,.2,_ta,'c4bcae') if in_poly(MARKET,x,y) else None)
 fill(MARKET,_ta+math.pi/2,(11,7.8),market_cell)
+# R26: boundary walls 2.6 m high in grey-white concrete with a coping and pilasters every 4.5 m.
+def wall_box(mx,my,L,t):
+ add(mx,my,1.3,L+.46,.46,2.6,t,'d9d6cf');add(mx,my,2.66,L+.6,.62,.14,t,'efece6')
+ for k in range(int(L/4.5)+1):
+  u=-L/2+k*4.5;add(mx+u*math.cos(t),my+u*math.sin(t),1.35,.62,.66,2.7,t,'cfcbc2')
 # Concrete boundary walls along the owner's black lines; openings at the red gates.
 gates=[g for k in T22['gates'] for g in T22['gates'][k]]
 wall=[]
@@ -290,9 +316,9 @@ for seg in T22['walls']:
  (x1,y1),(x2,y2)=seg['a'],seg['b'];L=math.dist((x1,y1),(x2,y2));mx,my=(x1+x2)/2,(y1+y2)/2;t=math.atan2(y2-y1,x2-x1)
  if L<3 or near(mx,my,.2) or any(math.dist((mx,my),g)<7 for g in gates) or in_poly(HAND['wall_zone'],mx,my) or any(in_poly(P,mx,my) for P in HAND['wall_drop']):continue
  if any(near(x1+(x2-x1)*f,y1+(y2-y1)*f,.3) or in_core_block(x1+(x2-x1)*f,y1+(y2-y1)*f) for f in (.1,.3,.5,.7,.9)):continue   # no wall across a street or a building
- if seg_dist(mx,my,HAND['walls']['east_boundary'])<9 or seg_dist(mx,my,HAND['walls']['south_boundary'])<9:continue   # R25: measured boundary replaces it
+ if (mx>245 and -110<my<130) or seg_dist(mx,my,HAND['walls']['east_boundary'])<9 or seg_dist(mx,my,HAND['walls']['south_boundary'])<9:continue   # R25: measured boundary replaces it
  if any(abs((mx-a)*math.sin(u)-(my-b)*math.cos(u))<1.2 and abs((mx-a)*math.cos(u)+(my-b)*math.sin(u))<l/2 for a,b,l,u in wall):continue
- wall.append((mx,my,L,t));add(mx,my,1.15,L+.3,.32,2.4,t,'d8cfc0');add(mx,my,2.42,L+.4,.46,.12,t,'efe7d8')
+ wall.append((mx,my,L,t));wall_box(mx,my,L,t)
 # R24: walls around the temple measured on the satellite views; each one runs on to meet the temple compound.
 def _off_road(p,R=HAND['R_sg'],keep=5.5):
  x,y=p;best=None
@@ -308,11 +334,24 @@ for _k,pts in HAND['walls'].items():
  if _k in ('south_boundary','east_boundary'):pts=[_off_road(p) if p[0]>95 else p for p in pts]
  for (x1,y1),(x2,y2) in zip(pts,pts[1:]):
   mx,my,L,t=(x1+x2)/2,(y1+y2)/2,math.dist((x1,y1),(x2,y2)),math.atan2(y2-y1,x2-x1)
-  wall.append((mx,my,L,t));add(mx,my,1.15,L+.32,.32,2.4,t,'d8cfc0');add(mx,my,2.42,L+.46,.46,.12,t,'efe7d8')
+  wall.append((mx,my,L,t));wall_box(mx,my,L,t)
 T22['gates']['campus_new']=[HAND['gate_south']]   # R25: on the road's north edge, centred on the covered corridor
+# R26: wall along the north edge of the parking, open at the owner's gates.
+_pw=HAND['parking_north_wall']
+for (x1,y1),(x2,y2) in zip(_pw['line'],_pw['line'][1:]):
+ L=math.dist((x1,y1),(x2,y2));n=max(1,int(L/6))
+ for k in range(n):
+  ax,ay=x1+(x2-x1)*k/n,y1+(y2-y1)*k/n;bx,by=x1+(x2-x1)*(k+1)/n,y1+(y2-y1)*(k+1)/n;mx_=(ax+bx)/2
+  if any(abs(mx_-g)<5 for g in _pw['gates_x']):continue
+  wall_box((ax+bx)/2,(ay+by)/2,L/n,math.atan2(by-ay,bx-ax))
+ for g in _pw['gates_x']:
+  if min(x1,x2)<=g<=max(x1,x2):
+   gy=y1+(g-x1)*(y2-y1)/(x2-x1)
+   for q in (-1,1):add(g+q*5,gy,1.8,1.1,1.1,3.6,0,'cdbfa8');add(g+q*5,gy,3.7,1.4,1.4,.3,0,'efe7d8')
+T22['gates']['parking']=[g for g in T22['gates']['parking'] if g[1]<380]
 def wall_angle(g):
  return min(wall,key=lambda s:math.dist(g,s[:2]))[3] if wall else 0
-def gate(g,span,post,height,tone,leaves=True,lintel=True):
+def gate(g,span,post,height,tone,leaves=False,lintel=True):   # R26: gates stand open, no loose leaves
  t=wall_angle(g);x,y=g
  for s in (-1,1):
   px,py=x+s*(span/2+post/2)*math.cos(t),y+s*(span/2+post/2)*math.sin(t)
@@ -371,10 +410,18 @@ for (X,Y,f) in bins.values():
  add(X,Y,h,w+.28,d+.28,.32,t,'A99A8A');placed.append((X,Y))
  if rngR.random()<.4:add(X+1.5*math.cos(t),Y+1.5*math.sin(t),h+1,3.6,3.6,2,t,'DDD1BE')
 # Low green field variation beyond the core, schematic only
-for x in range(-1500,1500,125):
- for y in range(-1500,1500,125):
-  if abs(x)<450 and abs(y)<410:continue
-  add(x+62.5,y+62.5,-.154,124.4,124.4,.04,0,rng.choice(['738f56','83a668','8ca866','809659','749857','739059']))
+# R26: farmland as long irregular strips in dust, ochre and olive (the satellite shows dry fields, not lawn).
+for bx in range(-1500,1500,250):
+ for by in range(-1500,1500,250):
+  if abs(bx+125)<575 and abs(by+125)<535:continue
+  a=rng.choice([0,math.pi/2])+rng.uniform(-.25,.25);y0=-125
+  while y0<125:
+   w=rng.uniform(14,42);cx,cy=bx+125-(y0+w/2)*math.sin(a),by+125+(y0+w/2)*math.cos(a)
+   add(cx,cy,-.154,252,w+.2,.04,a,rng.choice(['b9a47a','c4ae84','a99a6c','9a9a63','8c8f5a','c9b58e','b3a06f']));y0+=w
+# R26: window bands, one per floor, on the large blocks (Yashoda Vihar, Bharat Plaza, New Dharmashala, hotels).
+for b in [b for b in boxes if b[7] in ('e8cfc2','ddd3c2','d6cab5','D8BA95','e6d8c6','ead6cb','d9cfc0','e3cfc0','d4cbbf','e4d8c4') and b[5]>=6.5]:
+ X,Y,z,w,d,h,t,_=b;base=z-h/2;f=base+1.9
+ while f<base+h-1.2:add(X,Y,f,w+.08,d+.08,1.05,t,'5f6770');f+=3.2
 # R26: no unfinished streets. A street piece whose end touches no other paved surface is a stub: remove it,
 # and repeat so that a dead-end chain of short pieces goes too. Measured roads (HAND) are never removed.
 _hand_keys=set()
