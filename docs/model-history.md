@@ -1,3 +1,7 @@
+# Sanwaliya Seth · R25
+
+Revision 25 (21 Dec 2026) answers the owner's 16 review pins, each measured on Google satellite views at zoom 20 (coordinates in `r24_hand.json`). Walls: the wall across the plaza is gone, the pillared wall runs on to the police-station wall that meets the temple, the campus west wall meets the temple, and the owner's east boundary is one continuous wall on the north edge of the south-gate road. Roads: a straight road between parking and market, a continuous road along the north of the parking, the south-gate road on its real line, and no duplicate ribbons beside the corridor. Buildings: the market block filled to its road edges, Yashoda Vihar rebuilt to its real outline (the old yard shells in temple.glb are hidden at load), New Dharmashala as the hotel ring with two courtyards plus the cottage wings and gardens, the bus stand, the Prasad counter sheds and Vaid Vidyalaya east of the parking, and the shop strip west of the market. Stray houses around the parking are removed and the parking outline follows the satellite view.
+
 # Sanwaliya Seth · R24
 
 Revision 24 (21 Dec 2026) re-measures the owner's highlighted spots on Google satellite views at zoom 20 and 21 (0.085 to 0.17 m per pixel), each registered to the model by feature matching. The measured lines live in `artwork/reference/context/r24_hand.json` (coordinates only).
