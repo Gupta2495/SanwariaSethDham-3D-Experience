@@ -33,7 +33,7 @@ def _lerp(P,x):
 def _tor_north(x):  # north edge of the Toran road's north carriageway at map x
  u=(x-TC[0])/TD[0];return tor(u,10.5)[1]
 MARKET=[(x,_lerp(HAND['R_pk'],x)-5.5) for x in (-160,-28)]+[(x,_tor_north(x)+1) for x in (-28,-160)]
-NO_TOWN=[TORAN_CORR,MARKET]+[HAND[k] for k in ('plaza','bharat_plaza','new_dharmshala','nd_cottages','south_field','yashoda')]+HAND['no_houses']
+NO_TOWN=[TORAN_CORR,MARKET]+[HAND[k] for k in ('plaza','bharat_plaza','new_dharmshala','nd_cottages','south_field','yashoda')]+HAND['no_houses']+[HAND['bus_stand']['yard']]
 def in_core_block(x,y,pad=0):
  return any(in_poly(P,x+dx,y+dy) for P in NO_TOWN for dx,dy in ((0,0),(pad,0),(-pad,0),(0,pad),(0,-pad)))
 def _near_approach(x,y):
@@ -375,5 +375,33 @@ for x in range(-1500,1500,125):
  for y in range(-1500,1500,125):
   if abs(x)<450 and abs(y)<410:continue
   add(x+62.5,y+62.5,-.154,124.4,124.4,.04,0,rng.choice(['738f56','83a668','8ca866','809659','749857','739059']))
+# R26: no unfinished streets. A street piece whose end touches no other paved surface is a stub: remove it,
+# and repeat so that a dead-end chain of short pieces goes too. Measured roads (HAND) are never removed.
+_hand_keys=set()
+for k in HAND['roads']:
+ for p,q in zip(HAND[k],HAND[k][1:]):_hand_keys.add((round((p[0]+q[0])/2,2),round((p[1]+q[1])/2,2)))
+PAVED={'bcb6ac','c1b9af','c9c4bb','c4bcae','b9b2a6','bcad98','cdbb98','b8b5a9'}
+def _is_street(b):return b[7] in ('bcb6ac','c1b9af') and b[5]==.2 and b[2]<0 and b[4]<=11 and (b[0],b[1]) not in _hand_keys and abs(b[0])<1350 and abs(b[1])<1350
+def _inside(b,x,y,pad):
+ dx,dy=x-b[0],y-b[1];c,s_=math.cos(b[6]),math.sin(b[6]);u=dx*c+dy*s_;v=-dx*s_+dy*c
+ return abs(u)<=b[3]/2+pad and abs(v)<=b[4]/2+pad
+for _pass in range(6):
+ pav=[b for b in boxes if b[7] in PAVED and b[5]<=.25 and b[2]<.1]
+ grid={}
+ for i,b in enumerate(pav):
+  r=max(b[3],b[4])/2+3
+  for gx in range(int((b[0]-r)//40),int((b[0]+r)//40)+1):
+   for gy in range(int((b[1]-r)//40),int((b[1]+r)//40)+1):grid.setdefault((gx,gy),[]).append(i)
+ drop=set()
+ for i,b in enumerate(pav):
+  if not _is_street(b) or b[3]>45:continue
+  c,s_=math.cos(b[6]),math.sin(b[6]);h=b[3]/2-b[4]*.19
+  for e in (1,-1):
+   x,y=b[0]+e*h*c,b[1]+e*h*s_
+   hit=any(j!=i and _inside(pav[j],x,y,2.5) for j in grid.get((int(x//40),int(y//40)),[]))
+   if not hit:drop.add(id(b));break
+ if not drop:break
+ boxes=[b for b in boxes if id(b) not in drop]
+ print('stub pass',_pass,len(drop))
 Path(__file__).with_name('town.json').write_text(json.dumps(boxes,separators=(',',':')))
 print(len(boxes),mapped,len(traced),'traced streets',len(wall),'wall runs')

@@ -1,17 +1,20 @@
-import {registerBox} from './collision.js?r36'
-import {views} from './destinations.js?r36'
-import {gallery} from './gallery.js?r36'
-import {passages,elevation} from './paths.js?r36'
+import {registerBox} from './collision.js?r37'
+import {views} from './destinations.js?r37'
+import {gallery} from './gallery.js?r37'
+import {passages,elevation} from './paths.js?r37'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r36'
-import {festival} from './festival.js?r36'
-import {toranDwar,toranFootprints} from './toran.js?r36'
+import {walking} from './walk.js?r37'
+import {festival} from './festival.js?r37'
+import {toranDwar,toranFootprints} from './toran.js?r37'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
 r.setPixelRatio(Math.min(devicePixelRatio,1.75));o.maxPolarAngle=Math.PI*.96;o.minDistance=.35;o.maxDistance=5000
+// R26: move freely to any place: pan along the ground (right-drag, two fingers, or arrow/WASD keys),
+// zoom toward the pointer, and double-click or double-tap the ground to fly there.
+o.screenSpacePanning=false;o.zoomToCursor=true;o.keyPanSpeed=28
 // Keep interactive camera positions above the ground, including after OrbitControls pans.
 function limitView(){
  if(current===23){o.maxDistance=1;return}
@@ -44,6 +47,18 @@ function render(){
  limitView();sky.position.copy(c.position);r.render(s,c)
 }
 o.addEventListener('change',render)
+{const held=new Set(),move=()=>{if(!held.size||stroll?.man.visible)return;const d=c.position.clone().sub(o.target),k=Math.max(.6,d.length()*.012),f=new T.Vector3(-d.x,0,-d.z).normalize(),side=new T.Vector3(-f.z,0,f.x),m=new T.Vector3()
+ if(held.has('w')||held.has('arrowup'))m.add(f);if(held.has('s')||held.has('arrowdown'))m.sub(f);if(held.has('d')||held.has('arrowright'))m.add(side);if(held.has('a')||held.has('arrowleft'))m.sub(side)
+ if(m.lengthSq()){m.normalize().multiplyScalar(k);o.target.add(m);c.position.add(m);o.update()}requestAnimationFrame(move)}
+ globalThis.addEventListener?.('keydown',e=>{if(stroll?.man.visible)return;if(/input|select|textarea/i.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;e.preventDefault();if(!held.size){held.add(k);move()}else held.add(k)})
+ globalThis.addEventListener?.('keyup',e=>held.delete(e.key.toLowerCase()));globalThis.addEventListener?.('blur',()=>held.clear())
+ const fly=(x,y)=>{if(stroll?.man.visible)return;const rc=new T.Raycaster(),ndc=new T.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1);rc.setFromCamera(ndc,c)
+  const hit=rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());if(!hit)return
+  const from=o.target.clone(),off=c.position.clone().sub(o.target),L0=off.length(),dist=Math.min(L0,90),dir=off.clone().normalize(),to=hit,t0=performance.now()
+  const step=n=>{const k=Math.min(1,(n-t0)/650),e=k*k*(3-2*k);o.target.lerpVectors(from,to,e);c.position.copy(o.target).addScaledVector(dir,L0*(1-e)+dist*e);o.update();if(k<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step)}
+ r.domElement.addEventListener?.('dblclick',e=>fly(e.clientX,e.clientY))
+ let lastTap=0;r.domElement.addEventListener?.('touchend',e=>{if(e.touches.length||e.changedTouches.length!==1)return;const n=performance.now(),t=e.changedTouches[0];if(n-lastTap<320)fly(t.clientX,t.clientY);lastTap=n})}
 let current=24
 const slug=n=>n.toLowerCase().replaceAll(' ','-')
 const fromHash=()=>{let j=views.findIndex(v=>slug(v[0])===location.hash.slice(1));return j<0||j===23?17:j}
@@ -52,12 +67,13 @@ current=fromHash()
 for(let j of [17,3,5,46,8,47,4,13,50,51,52,24,25]){
  place.add(new Option(({17:'Temple approach',3:'Full complex',11:'Sanctum',24:'Darshan'})[j]||views[j][0],j))
 }
+{const g=document.createElement('optgroup');if(g.append){g.label='Review places';const s0=views.findIndex(v=>v[0]==='Toran Dwar');views.forEach((v,j)=>{if(j>=s0&&j<s0+11)g.append(new Option(v[0],j))});place.append(g)}}
 place.onchange=()=>{const j=+place.value;history.replaceState(null,'','#'+slug(views[j][0]));view(j);place.blur()}
 window.onhashchange=()=>{stroll.exit();view(fromHash())}
 function view(j){
  current=j;place.value=j;
  if(place.value===''){const extra=new Option(views[j][0],j);extra.hidden=true;place.add(extra);place.value=j}
- note.textContent='Drag to orbit · Scroll or pinch to zoom'
+ note.textContent='Drag to orbit · Right-drag, two fingers or W A S D to move · Scroll to zoom · Double-click to fly there'
 let [n,x,y,z,l,a,b]=views[j];a-=.06981;o.target.set(.99756*x+.06976*y,z,.06976*x-.99756*y);c.fov=(views[j][7]||43)+(j>=11&&c.aspect<1?11:0);if(j===24)c.fov=Math.max(41,2*Math.atan(.317/c.aspect)*180/Math.PI);c.updateProjectionMatrix();if(j<11||j===16||j===21||j===26||j===32||j===35)l*=Math.max(1,Math.min(1.95,(j===9||j===21?1.24:j<3?1.03:.88)/c.aspect));if(j>=28&&j<=30)l=[3000,1000,340][j-28]/(2*Math.tan(c.fov*Math.PI/360)*Math.max(1,c.aspect));c.position.copy(o.target).add(new T.Vector3(Math.cos(a)*Math.cos(b),Math.sin(b),-Math.sin(a)*Math.cos(b)).multiplyScalar(l));o.update();render()}
 document.querySelectorAll('#tools button').forEach((el,j)=>el.onclick=()=>{if(j===2)return view(current);c.position.sub(o.target).multiplyScalar(j?1.3:.77).add(o.target);o.update()})
 const fest=festival(T,s)
@@ -142,7 +158,7 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r36').then(res=>res.json()).then(rows=>{
+ fetch(k+'.json?r37').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false

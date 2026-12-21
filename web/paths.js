@@ -1,4 +1,4 @@
-import {collisionRevision,unblocked} from "./collision.js?r36"
+import {collisionRevision,unblocked} from "./collision.js?r37"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
