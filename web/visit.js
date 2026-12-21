@@ -1,5 +1,5 @@
-import {setupMap} from './map.js?r35'
-import {views,start} from './destinations.js?r35'
+import {setupMap} from './map.js?r36'
+import {views,start} from './destinations.js?r36'
 const button=document.getElementById('map')
 const stroll={
  start,names:Object.keys(start),
@@ -9,4 +9,4 @@ const stroll={
 }
 setupMap({views,stroll,button,goView:j=>window.visit.goView(j),ready:()=>!document.getElementById('walk').disabled})
 button.disabled=false
-import('./app.js?r35').catch(window.fallback)
+import('./app.js?r36').catch(window.fallback)

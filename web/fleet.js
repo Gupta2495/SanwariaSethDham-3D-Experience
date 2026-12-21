@@ -1,5 +1,5 @@
-import {accessible,elevation} from './paths.js?r35'
-import {freeStep} from './collision.js?r35'
+import {accessible,elevation} from './paths.js?r36'
+import {freeStep} from './collision.js?r36'
 
 export function fleet(T,s){
  const root=new T.Group(),materials=new Map()
@@ -70,7 +70,7 @@ export function fleet(T,s){
  }
  // Use the original road slabs in map coordinates, including the parking connection and prasad frontage.
  let roads=[]
- fetch('town.json?r35').then(response=>response.json()).then(rows=>{
+ fetch('town.json?r36').then(response=>response.json()).then(rows=>{
   roads=rows.filter(([, ,z,w,d,h,,color])=>z<.15&&h<=.28&&w>=3&&d>=3&&
    ['bcb6ac','c1b9af','b8b5a9'].includes(color))
  }).catch(()=>{})

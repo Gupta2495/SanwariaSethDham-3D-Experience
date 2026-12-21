@@ -10,7 +10,7 @@ for(const f of files.filter(f=>/\.(js|html)$/.test(f))){
  if(['three.module.min.js','GLTFLoader.js','OrbitControls.js','BufferGeometryUtils.js'].includes(f))continue
  const src=fs.readFileSync(new URL(f,web),'utf8')
  const refs=[...src.matchAll(/(?:from\s*|import\(|fetch\(|src=|href=|\.src\s*=\s*|new URL\()\s*['"]?\.?\/?([\w-]+\.(?:json|js|glb|jpg|png|mp4|html|txt))(?![\w.])/g)].map(m=>m[1])
- for(const k of ['town','plants','details','corridor','crowns'])if(src.includes(`'${k}'`)&&src.includes(".json?r35"))refs.push(k+'.json')
+ for(const k of ['town','plants','details','corridor','crowns'])if(src.includes(`'${k}'`)&&src.includes(".json?r36"))refs.push(k+'.json')
  for(const r of refs)if(!files.includes(r))fail.push(`${f} references missing ${r}`)
 }
 const hash=u=>crypto.createHash('sha256').update(fs.readFileSync(u)).digest('hex')

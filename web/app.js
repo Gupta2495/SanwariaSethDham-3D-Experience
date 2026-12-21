@@ -1,13 +1,13 @@
-import {registerBox} from './collision.js?r35'
-import {views} from './destinations.js?r35'
-import {gallery} from './gallery.js?r35'
-import {passages,elevation} from './paths.js?r35'
+import {registerBox} from './collision.js?r36'
+import {views} from './destinations.js?r36'
+import {gallery} from './gallery.js?r36'
+import {passages,elevation} from './paths.js?r36'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r35'
-import {festival} from './festival.js?r35'
-import {toranDwar,toranFootprints} from './toran.js?r35'
+import {walking} from './walk.js?r36'
+import {festival} from './festival.js?r36'
+import {toranDwar,toranFootprints} from './toran.js?r36'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -142,14 +142,10 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r35').then(res=>res.json()).then(rows=>{
+ fetch(k+'.json?r36').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false
-   if(x>66&&x<109&&y>135&&y<166){
-    if(k==='plants'||k==='crowns'||k==='corridor')return false
-    if(k==='town'&&['d2c3a4','ac9679','617c3c','d7c9b5','725338'].includes(color))return false
-   }
    return true
   })
   if(k==='town')finishRoads(rows)
@@ -185,6 +181,8 @@ stroll=walking(T,s,c,o,r,sky,on=>{
 })
 
 window.visit={stroll,goView(j){stroll.exit();history.replaceState(null,'','#'+slug(views[j][0]));view(j)}}
+const YASHODA=[[-24,186],[82,166],[97,130],[90,95],[25,98],[-24,104]]
+function inYashoda(x,y){let c=false;for(let i=0,j=YASHODA.length-1;i<YASHODA.length;j=i++){const [x1,y1]=YASHODA[i],[x2,y2]=YASHODA[j];if((y1>y)!==(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c}return c}
 new GLTFLoader().load('temple.glb?r21',g=>{
 g.scene.updateMatrixWorld(true)
 g.scene.traverse(m=>{if(!m.isMesh)return
@@ -216,6 +214,8 @@ if(lawn||stonePalette[col]){
  material.userData.relief=lawn?'grass':'stone'
 }}}
 let geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();geo.applyMatrix4(m.matrixWorld);let lift=0
+// R25: the old yard shells where Yashoda Vihar stands are replaced by its measured block in town.json.
+geo.computeBoundingBox();{const b=geo.boundingBox,X=(b.min.x+b.max.x)/2,Y=-(b.min.z+b.max.z)/2;if(inYashoda(X,Y)){geo.dispose();return}}
 if(id>=1535&&id<=1643)lift=1.5
 else if(id===1||id>=2501&&id<=3381)lift=1.456
 else if(id>=39&&id<=1089||id===1526||id===1527||id>=3720&&id<=8805||m.name.startsWith('Darshan_'))lift=.42

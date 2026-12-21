@@ -55,7 +55,7 @@ for k in [-7.8,0,7.8]:
 # Trees around the R22 parking lot (owner's map), 4 m inside its boundary.
 from pathlib import Path
 T22=json.load(open(Path(__file__).resolve().parents[1]/'reference'/'context'/'r22_trace.json'))
-P=T22['regions']['parking_lot'];cx=sum(p[0] for p in P)/len(P);cy=sum(p[1] for p in P)/len(P)
+P=json.load(open(Path(__file__).resolve().parents[1]/'reference'/'context'/'r24_hand.json'))['parking_lot_r25'];cx=sum(p[0] for p in P)/len(P);cy=sum(p[1] for p in P)/len(P)
 gates=T22['gates']['parking']
 for (x1,y1),(x2,y2) in zip(P,P[1:]+P[:1]):
  L=math.hypot(x2-x1,y2-y1)
