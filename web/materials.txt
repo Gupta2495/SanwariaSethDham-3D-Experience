@@ -5,3 +5,8 @@ Marble 01 — https://polyhaven.com/a/marble_01
 Grass Ground — https://polyhaven.com/a/grass_ground
 1K diffuse, roughness and OpenGL normal maps from the Poly Haven API.
 These are visual approximations, tinted to suit the temple references.
+
+Town of Mandphiya: building outlines and roads from Overture Maps (release 2026-12-16)
+Google Open Buildings, CC BY 4.0, https://sites.research.google/open-buildings/
+Microsoft ML Buildings and OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
+The outlines were simplified; heights, storeys, colours and facades are estimates.

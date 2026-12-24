@@ -35,23 +35,23 @@ export function buildings(){
   if(solid){F.b(m,.02,z-.1,a2-a1,.14,1.05,edge,3);F.b(m,.02,z+.95,a2-a1,.24,.1,CREAM,0);for(let i=0;i<n*2;i++)F.b(a1+(i+.5)*s/2,.1,z+.12,s*.34,.05,.56,'8e2f2c',0)}
   else rail(F,a1+.1,a2-.1,-.05,z,edge)
  }
- const shops=(F,a1,a2,h,col,deep=.5)=>{const w=a2-a1,m=(a1+a2)/2;F.b(m,-deep/2,0,w,deep,h,col,5)
+ const shops=(F,a1,a2,h,col,deep=.5)=>{const w=a2-a1,m=(a1+a2)/2;F.b(m,.12-deep/2,0,w,deep,h,col,5)
   const n=Math.max(1,Math.round(w/4)),s=w/n;['b8443a','5f7486','c07f3a','8c8f86','a33b32'].forEach((c,i)=>{for(let k=i;k<n;k+=5)F.b(a1+(k+.5)*s,1,h-1,s*.94,2,.07,c,3)})}
  const shutter=(F,a,b,z,w=1.5,h=1.35)=>{F.b(a,b,z-.08,w+.22,.1,h+.16,'cdb99a',0);for(const k of [-1,1]){F.b(a+k*w/4,b+.05,z,w/2-.05,.08,h,'f3ebd3',0);for(const q of [.12,.56])F.b(a+k*w/4,b+.1,z+h*q,w/2-.24,.03,h*.32,'dccfae',0)}F.b(a,b+.22,z+h+.12,w+.5,.55,.09,'d9b39c',0)}
 
- // ---- Yashoda Vihar: measured outline, front on the east facing the campus exit gate ----
- {const F=frame(36,140,-9.5),H=12.2,G=4.9,parts=[[-53,-25,-36,21],[-25,6,-37,13],[6,48.4,-39,1]]
+ // ---- Yashoda Vihar: measured outline, front on the south, facing the temple's short side exit gate ----
+ {const F=frame(36,140,-9.5),H=12.2,G=4.9,parts=[[-53,-25,-36,21],[-25,6,-34.4,13],[6,51,-39,1]]
   const courts=[[-26.6,.4,-20,1.7],[8.5,38.5,-22.8,-9.8]]
-  block(F,parts,[...courts,[38.5,48.4,-18.2,-13.8,G]],H,PINK)
-  block(F,[[48.4,51,-39,1]],[[48.4,51,-18.2,-13.8,G],[48.4,51,-38.6,-23,8.7],[48.4,51,-9,.6,8.7]],H,PINK,3)   // front: windows are modelled, not painted
+  block(F,parts,[...courts,[-9.7,-5.3,-34.4,-20,G]],H,PINK)
+  block(F,[[-25,6,-37,-34.4]],[[-9.7,-5.3,-37,-34.4,G],[-24.6,-14.5,-37,-34.4,8.7],[-.5,5.6,-37,-34.4,8.7]],H,PINK,3)   // front: windows are modelled, not painted
   for(const [u1,u2,v1,v2] of courts){F.b((u1+u2)/2,(v1+v2)/2,.02,u2-u1,v2-v1,.12,'c9c4bb',6)
    for(const [u,v,rot,len] of [[(u1+u2)/2,v2,180,u2-u1],[(u1+u2)/2,v1,0,u2-u1],[u1,(v1+v2)/2,-90,v2-v1],[u2,(v1+v2)/2,90,v2-v1]]){ // white room blocks inside
-    const Q=F.sub(u,v,rot),gate=u===38.5
-    for(const z of [.1,4]){if(gate&&z<1)continue;Q.b(0,.05,z,len,.1,3.6,'f2efe6',3);for(let a=-len/2+1.6;a<len/2-1;a+=3){Q.b(a,.12,z,.95,.08,2.1,'d8a93c',0);Q.b(a+1.25,.12,z+.95,.85,.08,1.05,'56666b',0)}}
+    const Q=F.sub(u,v,rot),gate=v===-20,gap=a=>gate&&Math.abs(a-5.6)<2.9   // the gateway opens into this courtyard
+    for(const z of [.1,4]){if(gate&&z<1){Q.b((2.7-len/2)/2,.05,z,2.7+len/2,.1,3.6,'f2efe6',3);Q.b((8.5+len/2)/2,.05,z,len/2-8.5,.1,3.6,'f2efe6',3)}else Q.b(0,.05,z,len,.1,3.6,'f2efe6',3);for(let a=-len/2+1.6;a<len/2-1;a+=3){if(z<1&&gap(a))continue;Q.b(a,.12,z,.95,.08,2.1,'d8a93c',0);Q.b(a+1.25,.12,z+.95,.85,.08,1.05,'56666b',0)}}
     Q.b(0,.8,3.75,len,1.6,.18,'e7ddcb',3);rail(Q,-len/2+.2,len/2-.2,1.5,3.93,'f4f2ec',.4)
-    for(let a=-len/2+.3;a<len/2;a+=3)if(!gate||Math.abs(a)>2.6)Q.b(a,1.4,.1,.24,.24,3.65,'f4f2ec',0)}}
-  const E=F.sub(51,-16,-90) // a runs along the front, b points out to the lane
-  for(const [a1,a2] of [[-16.6,-7],[7,22.6]]){
+    for(let a=-len/2+.3;a<len/2;a+=3)if(!gap(a))Q.b(a,1.4,.1,.24,.24,3.65,'f4f2ec',0)}}
+  const E=F.sub(-7.5,-37,180) // a runs along the front, b points out across the plaza to the temple's side exit
+  for(const [a1,a2] of [[-13.3,-7],[7,17.3]]){
    E.b((a1+a2)/2,-2.65,0,a2-a1,.12,8.7,'d9c9b0',5);E.b((a1+a2)/2,-1.3,0,a2-a1,2.6,.35,'c6bfb0',3)
    for(let a=a1+.5;a<a2;a+=2.9){E.b(a,-.3,.35,.42,.42,4.1,'ebe6da',0);E.b(a,-.3,4.2,.7,.7,.3,'ebe6da',0)}
    E.b((a1+a2)/2,.75,3.75,a2-a1,1.9,.08,'8a7455',3);E.b((a1+a2)/2,-1.2,4.5,a2-a1,2.7,.42,CREAM,3)
@@ -74,11 +74,11 @@ export function buildings(){
    E.b(k*3.6,P*.55+.2,H+.95,.32,.32,.6,RUST,0)}
   E.b(0,P*.3,G-.55,13.4,P+.9,.95,CREAM,3);E.b(0,P+.32,G-.05,7,.12,.55,'f6efdc',0)
   E.sign(0,P+.4,G+.23,5.4,.62,'यशोदा   विहार',{ink:'#a5251c'})
-  for(const [z,h] of [[5.55,3.05],[9.0,2.6]]){E.b(0,P*.6+.1,z,2.9,P+.5,h,'f0e9d8',3);for(let i=-2;i<=2;i++){E.b(i*.55,P+.44,z+.25,.42,.06,1,'fbf7ec',0);E.b(i*.55,P+.44,z+1.35,.34,.06,h-1.75,'8d8f86',0);E.b(i*.55-.27,P+.46,z,.07,.08,h,'ddd2ba',0)}
-   E.b(0,P+.5,z+h,3.3,1,.13,TILE,3);E.b(0,P+.3,z+h+.13,3,.8,.13,'8c5238',3)}
+  for(const [z,h] of [[5.55,3.05],[9.0,2.6]]){E.b(0,P*.6+.1,z,2.9,P+.5,h,'f0e9d8',3);for(let i=-2;i<=2;i++){E.b(i*.55,P+.56,z+.25,.42,.06,1,'d9d0b8',0);E.b(i*.55,P+.56,z+1.35,.34,.06,h-1.75,'8d8f86',0);E.b(i*.55-.27,P+.58,z,.07,.08,h,'ddd2ba',0)}
+   E.b(0,P+.6,z+h,3.3,1.1,.13,TILE,3);E.b(0,P+.3,z+h+.13,3,.8,.13,'8c5238',3)}
   E.b(0,P*.55,H,12.6,P+1.6,.26,'d9cdb6',3);E.b(0,P*.55,H-.35,11.6,P+.9,.35,'e9dfca',3);E.b(0,P*.45,H+.26,11.8,P+1,.7,PINK,3);rail(E,-5.9,5.9,P+.55,H+.95,'ececea',.42,.8)
   // South side towards the plaza: shops under awnings with an open balcony above.
-  for(const [u,v,w] of [[-39,-36,28],[-9.5,-37,31],[28.5,-39,45]]){const S=F.sub(u,v,180);shops(S,-w/2+.2,w/2-.2,4.3,'d9b9a2',.6);S.b(0,.55,4.35,w-.4,1.5,.2,CREAM,3);rail(S,-w/2+.4,w/2-.4,1.2,4.55,'f1f1ee',.45);S.b(0,.4,H,w,1.1,.2,'d8ccb4',3)}
+  for(const [u,v,w] of [[-39,-36,28],[28.5,-39,45]]){const S=F.sub(u,v,180);shops(S,-w/2+.2,w/2-.2,4.3,'d9b9a2',.6);S.b(0,.55,4.35,w-.4,1.5,.2,CREAM,3);rail(S,-w/2+.4,w/2-.4,1.2,4.55,'f1f1ee',.45);S.b(0,.4,H,w,1.1,.2,'d8ccb4',3)}
   F.b(20,-3,H,5,4,2.4,OLD,2);F.b(-39,-28,H,4,4,2.2,OLD,2);for(const [u,v] of [[14,-33],[30,-4],[-12,8],[-44,-30]]){F.b(u,v,H+.7,1.5,1.5,1.5,'22252a',0)}
  }
  // ---- Nand Niketan: yellow galleries with red pierced parapets, shops below, gateway in the middle of the long side ----
@@ -106,7 +106,8 @@ export function buildings(){
     for(let a=-w/2+.6;a<w/2;a+=1.9)F.b(u+a,v+s*(d/2+.05),H,.95,.3,.6,B,0)}
    for(const s of [-1,1]){for(let a=-d/2+.5;a<=d/2;a+=4)F.b(u+s*(w/2-.35),v+a,.05,.45,.45,3.2,'e6ddcd',0);for(let a=-d/2+.6;a<d/2;a+=1.9)F.b(u+s*(w/2+.05),v+a,H,.3,.95,.6,B,0)}}
   wing(0,D/2-7,W,14);wing(0,-D/2+7,W,14);wing(-W/2+7,0,14,D-28);wing(W/2-7,0,14,D-28);wing(0,0,46,22)
-  for(const s of [-1,1]){F.b(s*35,0,.02,21,D-31,.14,'6f9a45',0);F.b(s*35,0,.03,2,D-31,.16,'cfc7b8',6)}
+  for(const s of [-1,1]){F.b(s*35,0,.02,21,D-31,.14,'b9a585',6)   // bare courts, as on the satellite view
+   F.b(s*35,0,.021,2,2,.14,'b9a585',6);F.b(s*35,0,.03,2,D-31,.16,'cfc7b8',6)}
   for(const u of [-48,-20,18,46])F.b(u,D/2-6,H,3.4,3.4,2.1,C,2)
   const E=F.sub(W/2,0,-90);E.sign(0,.35,8.6,13,2.1,'श्री सांवलिया सेठ\nन्यू कॉटेज होटल',{ink:'#8c1f3b',paper:'#f3eef6'})
   for(const [x,y,w,d,deg] of [[-59.7,-345,40,14,75],[-23.5,-376.8,77,7.4,-12],[-16,-360,32,13,75]]){const Q=frame(x,y,deg);Q.b(0,0,0,w,d,8,C,2);for(const z of [3.2,7.3])Q.b(0,0,z,w+.3,d+.3,.45,B,3);Q.b(0,0,8,w,d,.1,'cdbfa6',3)}

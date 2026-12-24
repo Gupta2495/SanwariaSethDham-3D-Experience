@@ -137,7 +137,7 @@ export function weathered(T,mat,type,instanced=false){
     c*=1.-.1*smoothstep(.72,.93,texture2D(grit,p/7.7).g);c*=1.-.26*texture2D(grit,p/9.).b;c=mix(c,c*.5,j*min(1.,jw/fx+.12));`,
    soil:`vec4 a=texture2D(grit,p/3.7),b=texture2D(grit,p/31.),f=texture2D(grit,p/263.);
     c*=(.8+.24*b.g+.2*f.g)*(.9+.2*a.r);float g=smoothstep(.56,.8,b.g*.55+f.g*.5);c=mix(c,vec3(.33,.36,.17)*(.75+.5*a.r),g*.55);
-    c=mix(c,c*.8,.6*smoothstep(.7,.9,texture2D(grit,p/11.+.4).g));`,
+    c=mix(c,c*.8,.6*smoothstep(.7,.9,texture2D(grit,p/11.+.4).g));/*LAND*/`,
    stone:`float up=wPos28.y,s=p.x*.8+p.y*.6;float flatness=abs(normalize(cross(dFdx(wPos28),dFdy(wPos28))).y);if(flatness>.55){up=p.y;s=p.x;}vec4 a=texture2D(grit,vec2(s,up)/2.1),b=texture2D(grit,vec2(s/2.7,up/19.)),f=texture2D(grit,vec2(s,up)/23.);
     c*=(.86+.26*f.g)*(.92+.16*a.r);c*=1.-.24*smoothstep(.55,.95,b.g);
     float cs=abs(fract(up/.42)-.5);c*=1.-.15*smoothstep(.45,.5,cs)*(1.-smoothstep(.04,.2,fwidth(up)))*(1.-smoothstep(.25,.45,flatness));

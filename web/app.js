@@ -9,6 +9,7 @@ import {walking} from './walk.js?r40'
 import {festival} from './festival.js?r40'
 import {skinned,skinOf,weathered} from './surfaces.js?r40'
 import {interior,spires,taper} from './inner.js?r40'
+import {land} from './land.js?r40'
 import {buildings,fittings,clearOf} from './buildings.js?r40'
 import {toranDwar,toranFootprints} from './toran.js?r40'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
@@ -67,7 +68,7 @@ const slug=n=>n.toLowerCase().replaceAll(' ','-')
 const fromHash=()=>{let j=views.findIndex(v=>slug(v[0])===location.hash.slice(1));return j<0||j===23?17:j}
 current=fromHash()
 
-for(let j of [17,3,5,57,8,58,4,13,61,62,64,63,24,31,65,32,37,25]){
+for(let j of [17,3,5,57,8,58,4,13,61,62,64,63,24,31,65,32,37,66,67,68,69,25]){
  place.add(new Option(({17:'Temple approach',3:'Full complex',11:'Sanctum',24:'Darshan'})[j]||views[j][0],j))
 }
 {const g=document.createElement('optgroup');if(g.append){g.label='Review places';const s0=views.findIndex(v=>v[0]==='Toran Dwar');views.forEach((v,j)=>{if(j>=s0&&j<s0+11)g.append(new Option(v[0],j))});place.append(g)}}
@@ -146,7 +147,7 @@ const stonePalette={creamEdge:0xf5d294,creamDrum:0xffefce,stone:0xd9b69c,sand:0x
 
 const ground=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshStandardMaterial({color:0xc2ae88,roughness:1})   /* R26: dusty ground as on the satellite */)
 ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;s.add(ground)
-weathered(T,ground.material,'soil')
+weathered(T,ground.material,'soil');land(T,s,ground.material,()=>{r.shadowMap.needsUpdate=true;render()})
 s.fog=null
 const sky=new T.Mesh(new T.SphereGeometry(19000,40,24),new T.ShaderMaterial({
 side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x609bce)},low:{value:new T.Color(0xeee7d9)}},
