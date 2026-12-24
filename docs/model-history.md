@@ -239,10 +239,11 @@ Compared with public Google Maps and web photographs and one photograph from the
 - Garbhagriha front: silver cladding, embossed lotus door panels and a silver counter. The earlier simplified figures on the portal were removed. The deity image is unchanged.
 - Mandap: gold cusped arches and sleeves over carved pink pillars, white marble floor, brass railings, as photographed.
 - Shikhar: narrows on a curve, attached spires, stone disc and larger gold crowns. Spire counts and heights are estimated.
-- Yashoda Vihar: front on the east, facing the campus exit gate (confirmed by the owner), after his photograph. Other sides are partly inferred.
+- Yashoda Vihar: front on the south, facing the temple's short side exit gate across the plaza (corrected by the owner), after his photograph. Other sides are partly inferred.
 - Nand Niketan: yellow galleries and red pierced parapets. The gateway is placed on the long south side; which side it is on in reality is not verified.
 - New Dharamshala: cream floors, brown bands, open ground floor, on the measured ring.
 - Toran Dwar: taller, carved piers, winged crests. The figure relief of the real crest is left as a lotus.
 - Roads: cast concrete slabs with joints, broom marks, cracks, wheel tracks and dusty edges. Painted lane lines removed.
 - Viewpoint menu: indexes had been wrong since R25 and are corrected.
 - `artwork/model/rework28.py` removes the replaced boxes from `town.json`; run it after `town.py`. Asset versions ?r40.
+- Town (second pass, 25 Dec): the invented houses, lanes and fields are gone. 1,245 buildings and the streets come from Overture Maps open data (`reference/context/town28_open.json`), shifted by (-4, +4) m to match the measured dharamshalas. Greenery, bare ground and 1,855 trees follow satellite views as broad classes (`land28.json`, `web/land.png`, `web/trees.json`). Added: the canal and its covered part, the northern drain, the southern stream and pond, the water show amphitheatre, the tent hall by the pond, the real bus stand. Generator: `town28.py`, after `town.py` and `rework28.py`. **Estimated:** all heights, storeys, wall colours, doors and windows, and the amphitheatre's tiers.

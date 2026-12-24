@@ -35,6 +35,7 @@ The Worker only serves flat names in `web/`. Subfolders would 404, so **`web/` m
 | `fleet.js` | Three Segways at the E-rides stand: mount, ride on roads and paths, park. |
 | `toran.js` | Toran Dwar (double-arch carved gate) on the road from Bhakt Meera Bai Circle; plinths are collision boxes. |
 | `surfaces.js` | R28 procedural materials: concrete slabs, house facades, plaster, stone, marble, soil, grass, leaves. One 256 px noise texture made in the browser. |
+| `land.js` | R28 ground cover from `land.png` and trees from `trees.json`. |
 | `inner.js` | R28 inside parikrama, silver sanctum front, gold mandap arches, shikhar taper, attached spires and crowns. |
 | `buildings.js` | R28 Yashoda Vihar, Nand Niketan and New Dharamshala as rows in the `town.json` layout, plus name boards. |
 | `festival.js` | Night shader wash (one injected pass), spot lights and bulb strings. |
