@@ -30,14 +30,38 @@ def route(k):
  return pts
 def canopy(x,y):return -.069756*x+.997564*y>CANOPY_FROM_Y   # map-frame Y of a local point
 N=0
+BRIDGE=5.0
+def deck(my):   # deck height by map Y: ramps 8..-6 (north) and -112..-127 (south gate)
+ if my>8 or my<-127:return road
+ if my>-6:return road+(BRIDGE-road)*(8-my)/14
+ if my<-112:return road+(BRIDGE-road)*(my+127)/15
+ return BRIDGE
 def campus(x,y):return True  # the route now ends at the NW gate
 for k in [-7.8,0,7.8]:
  pts=route(k)
  for i,((x,y),(u,v)) in enumerate(zip(pts,pts[1:])):
   t=math.atan2(v-y,u-x);dx=-sin(t);dy=cos(t);L=math.hypot(u-x,v-y);X=(x+u)/2;Y=(y+v)/2
-  if k:
+  if k and not canopy(X,Y):
+   # R26: south of the canopies the queue runs on raised bridges (owner): decks 5 m up on paired piers,
+   # parapets, a slate-blue ribbed roof, open underneath, with ramps at both ends.
+   n=max(1,int(L/1.0))
+   for q in range(n):
+    f0=(q+.5)/n;PX,PY=x+(u-x)*f0,y+(v-y)*f0;my=-.069756*PX+.997564*PY;h=deck(my)
+    item(PX,PY,h-.2,L/n+.06,7.6,.4,t,'b9b4a8')
+    for sd in [-1,1]:item(PX+sd*dx*3.7,PY+sd*dy*3.7,h+.55,L/n+.06,.22,1.1,t,'d9d4c8')
+    if h>BRIDGE-.01:
+     item(PX,PY,h+3.25,L/n+.08,8.6,.16,t,'5e6f86')
+     if q%2==0:item(PX,PY,h+3.38,.18,8.7,.12,t,'4a5a70')
+   for q in range(n):
+    f0=(q+.5)/n;PX,PY=x+(u-x)*f0,y+(v-y)*f0;my=-.069756*PX+.997564*PY;h=deck(my)
+    if h>1.4 and round(my)%7==0:
+     for sd in [-1,1]:item(PX+sd*dx*3,PY+sd*dy*3,(h-.4)/2,.7,.7,h-.4,t,'cfc9bc')
+     item(PX,PY,h-.55,.5,7.4,.3,t,'c4bdb0')
+   if deck(-.069756*X+.997564*Y)>BRIDGE-.01:
+    for sd in [-1,1]:item(x+sd*dx*3.65,y+sd*dy*3.65,deck(-.069756*x+.997564*y)+1.65,.26,.26,3.2,t,'d9d4c8')
+  elif k:
    item(X,Y,road-.035+.003*(i%2),L+.21,7.84,.07,t,'b8b5a9')
-   covered=True;roof='f5e6c7' if canopy(X,Y) else '39424f'
+   covered=True;roof='f5e6c7'
    if covered:item(X,Y,beam+.28+.003*(i%2),L+.29,8.13,.18,t,roof)
    for s in [-1,1]:
     if covered:item(X+s*dx*3.98,Y+s*dy*3.98,beam+.14,L+.29,.14,.29,t,'e4ca97')
@@ -55,7 +79,7 @@ for k in [-7.8,0,7.8]:
 # Trees around the R22 parking lot (owner's map), 4 m inside its boundary.
 from pathlib import Path
 T22=json.load(open(Path(__file__).resolve().parents[1]/'reference'/'context'/'r22_trace.json'))
-P=T22['regions']['parking_lot'];cx=sum(p[0] for p in P)/len(P);cy=sum(p[1] for p in P)/len(P)
+P=json.load(open(Path(__file__).resolve().parents[1]/'reference'/'context'/'r24_hand.json'))['parking_lot_r25'];cx=sum(p[0] for p in P)/len(P);cy=sum(p[1] for p in P)/len(P)
 gates=T22['gates']['parking']
 for (x1,y1),(x2,y2) in zip(P,P[1:]+P[:1]):
  L=math.hypot(x2-x1,y2-y1)

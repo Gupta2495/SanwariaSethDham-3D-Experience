@@ -1,13 +1,15 @@
+import {carvedMaterial} from './inner.js?r40'
+import {weathered} from './surfaces.js?r40'
 // toran.js - carved pink-sandstone double-arch Toran Dwar (plain ES module).
 // Local frame: X runs across the road, Y is up, Z is the gate depth (centred on 0).
 
-const PIER_W = 1.4;      // pier shaft width
-const PLINTH = 2.1;      // plinth footprint (square)
+const PIER_W = 1.7;      // pier shaft width
+const PLINTH = 2.5;      // plinth footprint (square)
 const PLINTH_H = 0.9;    // total plinth height (two steps)
-const SPRING = 5.2;      // height of the arch springing
-const FACE_H = 8.2;      // top of the front face (underside of cornice)
+const SPRING = 6.1;      // height of the arch springing
+const FACE_H = 9.9;      // top of the front face (underside of cornice)
 const FACE_D = 1.2;      // face extrusion depth
-const CAP = 1.7;         // capital block size
+const CAP = 2.1;         // capital block size
 
 // World transform helper shared by the model and the footprints.
 function toranPlace(opts) {
@@ -31,13 +33,14 @@ export function toranDwar(T, scene, fest, opts) {
   // Shared materials (4) and a small geometry cache.
   const mk = (color, rough) => {
     const m = new T.MeshStandardMaterial({ color: new T.Color(color), roughness: rough, metalness: 0.0 });
-    fest.wash(m);
+    fest.wash(m); weathered(T, m, 'stone');
     return m;
   };
-  const mBase = mk('#e3b9a4', 0.92);
-  const mCarve = mk('#d4a58f', 0.95);
-  const mCrest = mk('#efcdb9', 0.9);
-  const mGold = mk('#d9a441', 0.55);
+  const mBase = mk('#dfc0a8', 0.92);   // R26: pale pink stone as in the owner's photo
+  const mCarve = mk('#cfab93', 0.95);
+  const mCrest = mk('#e8ceb8', 0.9);
+  const mGold = mk('#c99f86', 0.8);   // finials are stone in the photo
+  const mRelief = carvedMaterial(T, 0xe3c5ae, { rough: .9, metal: 0, bump: 2 });
 
   const cache = {};
   const geo = (key, make) => cache[key] || (cache[key] = make());
@@ -77,8 +80,11 @@ export function toranDwar(T, scene, fest, opts) {
     hole.moveTo(x0, 0);
     hole.lineTo(x1, 0);
     hole.lineTo(x1, SPRING);
-    // Slightly squashed round arch: ellipse arc if the lintel limits the radius.
-    hole.absellipse(cx, SPRING, openW / 2, r, 0, Math.PI, false);
+    // R26: cusped (scalloped) arch as in the owner's photo: seven lobes round the arch.
+    for (let i = 0; i <= 84; i++) {
+      const t = Math.PI * i / 84, lobe = 1 - 0.07 * Math.abs(Math.sin(7 * t));
+      hole.lineTo(cx + Math.cos(t) * openW / 2 * lobe, SPRING + Math.sin(t) * r * lobe);
+    }
     hole.lineTo(x0, 0);
     face.holes.push(hole);
   }
@@ -100,14 +106,43 @@ export function toranDwar(T, scene, fest, opts) {
   const topY = FACE_H + 0.35;                          // top surface of cornice
 
   // ---- Raised half-disc crests over each arch ----
-  const crestW = 3.2, crestH = 1.7, crestD = 0.5;
+  const crestW = 3.6, crestH = 2.5, crestD = 0.6;
   const crest = new T.Shape();
   crest.moveTo(-crestW / 2, 0);
   crest.absellipse(0, 0, crestW / 2, crestH, Math.PI, 0, true); // over the top, left to right
   crest.lineTo(-crestW / 2, 0);
   const crestGeo = new T.ExtrudeGeometry(crest, { depth: crestD, bevelEnabled: false, curveSegments: 16 });
   crestGeo.translate(0, 0, -crestD / 2);
-  for (const cx of openCentres) add(crestGeo, mCrest, cx, topY, 0);
+  for (const cx of openCentres) {
+    add(crestGeo, mCrest, cx, topY, 0);
+    // carved relief: an inner half-disc and a lotus boss on both faces
+    const inner = new T.Shape();inner.moveTo(-crestW * 0.34, 0);inner.absellipse(0, 0, crestW * 0.34, crestH * 0.68, Math.PI, 0, true);inner.lineTo(-crestW * 0.34, 0);
+    const innerGeo = geo('crestIn', () => { const g = new T.ExtrudeGeometry(inner, { depth: crestD + 0.16, bevelEnabled: false, curveSegments: 14 }); g.translate(0, 0, -(crestD + 0.16) / 2); return g; });
+    add(innerGeo, mCarve, cx, topY + 0.02, 0);
+    add(cyl(0.32, 0.32, crestD + 0.3, 14), mGold, cx, topY + crestH * 0.34, 0).rotation.x = Math.PI / 2;
+  }
+  // R28: low scrolled wings beside each crest, carved faces on the piers and spandrels, corbels under the arches.
+  const wing = new T.Shape(); wing.moveTo(0, 0); wing.lineTo(3.1, 0); wing.quadraticCurveTo(3.1, .75, 2.45, .7); wing.quadraticCurveTo(2.2, 1.25, 1.55, 1.05); wing.quadraticCurveTo(1.2, 1.75, .3, 1.55); wing.lineTo(0, 1.6); wing.lineTo(0, 0);
+  const wingGeo = new T.ExtrudeGeometry(wing, { depth: .42, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 1 }); wingGeo.translate(0, 0, -.21);
+  for (const cx of openCentres) for (const k of [-1, 1]) {
+    const m = add(wingGeo, mCrest, cx + k * 1.7, topY, 0); if (k < 0) m.rotation.y = Math.PI;
+    add(box(.5, .5, .5), mBase, cx + k * 5.15, topY + .25, 0); add(cyl(.05, .34, .4, 8), mCrest, cx + k * 5.15, topY + .7, 0);
+  }
+  const panel = (w, h) => { const g = new T.BoxGeometry(w, h, FACE_D + .1), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.3, uv.getY(i) * h / 1.3); return g; };
+  for (const px of piers) {
+    for (const [y, h] of [[1.1, 1.5], [2.75, 1.5], [4.4, 1.35]]) { const m = add(panel(PIER_W * .74, h), mRelief, px, y + h / 2, 0); m.receiveShadow = true; }
+    for (const y of [1, 2.65, 4.3]) add(box(PIER_W + .14, .12, FACE_D + .2), mCarve, px, y, 0);
+    for (const k of [-1, 1]) if (!(px < 0 && k < 0) && !(px > 0 && k > 0)) for (let j = 0; j < 3; j++) add(box(.42 + j * .22, .26, .8), mCarve, px + k * (PIER_W / 2 + .1 + j * .1), SPRING - .75 + j * .27, 0);
+  }
+  add(panel(span - .6, .62), mRelief, 0, FACE_H - .52, 0);
+  for (let i = -Math.floor(span); i <= span; i++) add(box(.22, .24, 1.7), mBase, i * .5 * (span / (span + .6)), FACE_H - .14, 0);
+  // R26: bollard row across both openings, on the approach side and the road side
+  const mYel = new T.MeshStandardMaterial({ color: 0xe8b820, roughness: .6 }), mBlk = new T.MeshStandardMaterial({ color: 0x2a2a2a, roughness: .7 });
+  for (const cx of openCentres) for (let k = -2; k <= 2; k++) for (const sz of [-1, 1]) {
+    const bx = cx + k * openW / 5.5, bz = sz * (FACE_D / 2 + 3.2);
+    add(cyl(0.11, 0.13, 0.9, 10), mYel, bx, 0.45, bz);
+    add(cyl(0.115, 0.115, 0.16, 10), mBlk, bx, 0.62, bz);
+  }
 
   // ---- Chhatris above the two outer piers and the central pier ----
   const postGeo = box(0.12, 1.0, 0.12);

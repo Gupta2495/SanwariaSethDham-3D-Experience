@@ -1,3 +1,7 @@
+# Sanwaliya Seth · R25
+
+Revision 25 (21 Dec 2026) answers the owner's 16 review pins, each measured on Google satellite views at zoom 20 (coordinates in `r24_hand.json`). Walls: the wall across the plaza is gone, the pillared wall runs on to the police-station wall that meets the temple, the campus west wall meets the temple, and the owner's east boundary is one continuous wall on the north edge of the south-gate road. Roads: a straight road between parking and market, a continuous road along the north of the parking, the south-gate road on its real line, and no duplicate ribbons beside the corridor. Buildings: the market block filled to its road edges, Yashoda Vihar rebuilt to its real outline (the old yard shells in temple.glb are hidden at load), New Dharmashala as the hotel ring with two courtyards plus the cottage wings and gardens, the bus stand, the Prasad counter sheds and Vaid Vidyalaya east of the parking, and the shop strip west of the market. Stray houses around the parking are removed and the parking outline follows the satellite view.
+
 # Sanwaliya Seth · R24
 
 Revision 24 (21 Dec 2026) re-measures the owner's highlighted spots on Google satellite views at zoom 20 and 21 (0.085 to 0.17 m per pixel), each registered to the model by feature matching. The measured lines live in `artwork/reference/context/r24_hand.json` (coordinates only).
@@ -219,3 +223,27 @@ Before fixing proportions, check a recent oblique flight or measured elevation f
 See [local roads](reference/context/arrival.svg) and [gate study](reference/context/entry.svg). P is OSM 1228404879, centred at approximately 24.66363 N, 74.40203 E. Straight distances from P are 274 m to the worship pin, 320 m to the proposed gate and 341 m to the circle. Road 905735644 is about 6.55 km from the Bagund junction to the circle. Road 905735647 measures about 645 m from the east side of the circle to the point opposite the model gate. Neither constitutes confirmed visitor routing. The 2023 capacity tag of 200 is historical. The [New Year 2026 event map](https://www.instagram.com/p/DS5qdr-k2DU/) is a reference link only. No licence identified.
 
 Open model/arrival.blend for the terrain, parking study layer, roads and the review cameras. To regenerate run access.py then drape.py in Blender from model/ after review.py. The parking overlay is raised 35 cm for visibility. The four additional 1200 × 800 review images use 3 Cycles samples. East gate G to garden opening A is 62 m. A to top step S is approximately 69 m. S to T is approximately 57 m. These are model dimensions. The forecourt, missing side connections, land between parking and gate and queue routes require further evidence.
+## R27 (21 Dec 2026, branch r25-review-pins only, not on main or the live site)
+Architect review v2 changes:
+- Queue corridor south of the canopies is now raised bridges: decks 5 m up on paired piers every 7 m, parapets, slate-blue ribbed roof, open underneath, ramps at both ends (approach.py `deck()`).
+- Ground and far fields are dusty tan and ochre strips, not lawn (app.js, town.py).
+- Toran Dwar: pale pink stone, cusped arches, carved crest discs, bollards on both sides, concrete forecourt apron.
+- Walls 2.6 m grey-white with coping and pilasters; new north parking wall with two gate openings; gates have no loose leaves; broken r22 wall pieces in the east field removed.
+- South road dead-end joined (R_sw); market cut by four north-south shop lanes with awnings; hotel frontage south of the Toran road.
+- Shed and counter roofs coloured, walls neutral; barrel-vault striped shed east of the bridges with a tree line; bus yard dusty with a shelter.
+- Window bands on large blocks. Asset versions ?r38.
+
+## R28 (25 Dec 2026)
+Compared with public Google Maps and web photographs and one photograph from the owner. They were viewed for reference only and none is in the repository.
+- Parikrama: the solid blocks round the sanctum (GLB ids 39-43, 1295, 1501) are hidden and rebuilt hollow in `inner.js`. A 2.8 m wide corridor runs from the mandap round the back of the Garbhagriha and out the other side. The outside path is removed. **Estimated:** corridor width, height, wall finish and lamps; no photograph of it was found.
+- Garbhagriha front: silver cladding, embossed lotus door panels and a silver counter. The earlier simplified figures on the portal were removed. The deity image is unchanged.
+- Mandap: gold cusped arches and sleeves over carved pink pillars, white marble floor, brass railings, as photographed.
+- Shikhar: narrows on a curve, attached spires, stone disc and larger gold crowns. Spire counts and heights are estimated.
+- Yashoda Vihar: front on the south, facing the temple's short side exit gate across the plaza (corrected by the owner), after his photograph. Other sides are partly inferred.
+- Nand Niketan: yellow galleries and red pierced parapets. The gateway is placed on the long south side; which side it is on in reality is not verified.
+- New Dharamshala: cream floors, brown bands, open ground floor, on the measured ring.
+- Toran Dwar: taller, carved piers, winged crests. The figure relief of the real crest is left as a lotus.
+- Roads: cast concrete slabs with joints, broom marks, cracks, wheel tracks and dusty edges. Painted lane lines removed.
+- Viewpoint menu: indexes had been wrong since R25 and are corrected.
+- `artwork/model/rework28.py` removes the replaced boxes from `town.json`; run it after `town.py`. Asset versions ?r40.
+- Town (second pass, 25 Dec): the invented houses, lanes and fields are gone. 1,245 buildings and the streets come from Overture Maps open data (`reference/context/town28_open.json`), shifted by (-4, +4) m to match the measured dharamshalas. Greenery, bare ground and 1,855 trees follow satellite views as broad classes (`land28.json`, `web/land.png`, `web/trees.json`). Added: the canal and its covered part, the northern drain, the southern stream and pond, the water show amphitheatre, the tent hall by the pond, the real bus stand. Generator: `town28.py`, after `town.py` and `rework28.py`. **Estimated:** all heights, storeys, wall colours, doors and windows, and the amphitheatre's tiers.

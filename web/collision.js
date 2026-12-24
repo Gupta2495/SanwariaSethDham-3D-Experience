@@ -94,12 +94,18 @@ for(const side of [-1,1]){
 }
 
 // Solid rooms are boxes in the temple model. Their flanking corridors stay open.
-registerBox(-5.465,0,7.07,19)
+// R28: hollow parikrama round the sanctum (inner.js). Outer rear wall, sanctum rear wall, altar and silver counter.
+registerBox(-8.32,0,3.23,20.1)
+registerBox(-3.03,0,1.34,10)
 registerBox(-1.08,0,1.7,6.6)
+registerBox(5.75,0,.95,3.95)
 registerBox(216.7,-16,.2,8)
-registerBox(-13.18,0,.14,24)
 for(const side of [-1,1]){
- registerBox(2.07,side*6.4,8,6.2)
+ registerBox(1.4,side*4.15,10.2,1.7)
+ registerBox(-1.715,side*8.93,16.43,2.26)
+ registerBox(9.2,side*8,5.4,.4)
+ for(const y of [5.13,7.67])registerBox(6.6,side*y,.42,.3)
+ for(const j of [1,2,4,5]){const a=side*j*Math.PI/6;registerBox(15.5+5.457*Math.cos(a),5.457*Math.sin(a),1.8,.08,a+Math.PI/2)}
  registerBox(188,side*18.95,10,17.5)
  registerBox(188,side*23,13,12)
  for(const y of [5,10.94])registerBox(198.96,side*y,3.36,.07)

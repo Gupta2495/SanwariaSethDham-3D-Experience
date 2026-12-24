@@ -1,14 +1,23 @@
-import {start} from './destinations.js?r35'
-import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r35"
-import {visitor} from './visitor.js?r35'
-import {fleet} from './fleet.js?r35'
-import {freeStep} from './collision.js?r35'
+import {start} from './destinations.js?r40'
+import {accessible as allowed,elevation as floor,routeHome} from "./paths.js?r40"
+import {visitor} from './visitor.js?r40'
+import {fleet} from './fleet.js?r40'
+import {freeStep} from './collision.js?r40'
 export function walking(T,s,c,o,r,sky,restore){
  const $=id=>document.getElementById(id),man=visitor(),vehicles=fleet(T,s),keys=new Set(),canvas=r.domElement
  man.visible=false;s.add(man)
  let x,y,h,pitch=0,phase=0,speed=0,last=0,drag,frame
  let auto=false,free=true,run=false,sitting=false,riding=false
  const canStep=(x,y)=>riding?vehicles.allowed(x,y):!vehicles.blocked(x,y)&&(free?freeStep(x,y):allowed(x,y))
+ // R28: keep walking smooth. When 12 frames average under about 42 fps, draw fewer pixels; full sharpness returns on leaving.
+ const sharp=Math.min(devicePixelRatio,1.75);let ratio=sharp,spent=0,count=0
+ function sharpness(v){ratio=v;r.setPixelRatio(v);r.setSize(canvas.clientWidth,canvas.clientHeight,false)}
+ function pace(ms){
+  if(ms>250)return
+  spent+=ms;if(++count<12)return
+  const mean=spent/count;spent=count=0
+  if(mean>24&&ratio>.8)sharpness(Math.max(.8,ratio*Math.max(.7,Math.sqrt(19/mean))))
+ }
  function controls(){
   for(const [id,label,active] of [['free',free?'Free roam ✓':'Free roam',free],['run',run?'Walk':'Run',run],['sit',sitting?'Stand':'Sit',sitting],['ride',riding?'Dismount':'Ride',riding]]){
    $(id).textContent=label
@@ -52,6 +61,7 @@ export function walking(T,s,c,o,r,sky,restore){
  function tick(now){
   if(document.querySelector('dialog[open]')?.open){resetInput();last=now;frame=requestAnimationFrame(tick);return}
   if(!man.visible)return
+  pace(now-last)
   const dt=Math.min((now-last)/1000,.06);last=now
   let turning=false
   if(auto){
@@ -90,7 +100,7 @@ export function walking(T,s,c,o,r,sky,restore){
  function enter(name){
   if(man.visible)return
   free=true
-  const entry=({'segway-parking':'E-rides','parikrama-path':'Parikrama','sanctum-gate':'Mandap','passage':'Gate hall','side-arcade':'North arcade','rear-gallery':'Rear gallery','gallery-murals':'Side corridor','inside-corridor':'Side corridor','right-passage':'Right gate','left-passage':'Left gate','side-exit':'Side exit','main-mandap':'Mandap','round-junction':'Round junction','gate-frontage':'Entrance','north-parking':'Parking','outer-dome':'Outer dome','garden-walk':'Garden','pathway':'Temple approach'})[location.hash.slice(1)]
+  const entry=({'segway-parking':'E-rides','parikrama-path':'Parikrama','behind-the-garbhagriha':'Parikrama','yashoda-vihar':'Side exit','sanctum-gate':'Mandap','passage':'Gate hall','side-arcade':'North arcade','rear-gallery':'Rear gallery','gallery-murals':'Side corridor','inside-corridor':'Side corridor','right-passage':'Right gate','left-passage':'Left gate','side-exit':'Side exit','main-mandap':'Mandap','round-junction':'Round junction','gate-frontage':'Entrance','north-parking':'Parking','outer-dome':'Outer dome','garden-walk':'Garden','pathway':'Temple approach'})[location.hash.slice(1)]
   if(start[name])$('spawn').value=name
   else if(entry)$('spawn').value=entry
   document.body.classList.add('walking');man.visible=true;o.enabled=false
@@ -102,7 +112,7 @@ export function walking(T,s,c,o,r,sky,restore){
   if(!man.visible)return
 
   dismount();cancelAnimationFrame(frame);resetInput();drag=null;man.visible=false;o.enabled=true
-  document.body.classList.remove('walking');restore(false)
+  document.body.classList.remove('walking');if(ratio!==sharp)sharpness(sharp);restore(false)
  }
  $('walk').onclick=enter;$('return').onclick=exit;$('spawn').onchange=()=>{place();$('spawn').blur()}
  const map={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}
