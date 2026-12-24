@@ -1,4 +1,5 @@
-import {collisionRevision,unblocked} from "./collision.js?r38"
+import {weathered} from './surfaces.js?r40'
+import {collisionRevision,unblocked} from "./collision.js?r40"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
@@ -17,7 +18,7 @@ export function elevation(x,y){
  const a=Math.abs(y)
  if(stand(x,y))return .37
  if(southApproach(x,y))return .37
- if(x>=-13.3&&x<=-9&&a<=12.1)return 2.22
+ if(x>=-11.6&&x<=-9&&a<=13.36)return 2.22
  if(x>=197&&x<=201&&a<11)return 1.75-.139*Math.min(10,Math.floor((x-197)/.36))
  if(x>=179&&x<197&&a<11)return 1.75
  if(x>=194&&x<=197&&a>=11&&a<30)return 1.75-.695*(mix(a,11,19.34)+mix(a,21.14,29.48))
@@ -41,7 +42,7 @@ export function passages(T,s,fest){
  sanctumPortal(T,root)
  const mats={}
  function slab(x,y,z,w,d,h,col=0xe4c1a4,angle=0){
-  if(!mats[col])fest.wash(mats[col]=new T.MeshStandardMaterial({color:col,roughness:.78}))
+  if(!mats[col]){fest.wash(mats[col]=new T.MeshStandardMaterial({color:col,roughness:.78}));if([0xb8b5a9,0xc5bfb4,0x687379].includes(col))weathered(T,mats[col],'concrete');else if([0xf4e4cc].includes(col))weathered(T,mats[col],'marble');else if([0xb37458,0xe4c1a4].includes(col))weathered(T,mats[col],'stone')}
   let m=new T.Mesh(new T.BoxGeometry(w,h,d),mats[col]);m.position.set(x,z-h/2,-y);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;root.add(m);return m
  }
  const cream=0xf4e4cc,rose=0xb37458,gold=0xc69076
@@ -62,13 +63,6 @@ export function passages(T,s,fest){
  const ink=new T.CanvasTexture(board);ink.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(5.12,.96),new T.MeshBasicMaterial({map:ink}))
  sign.rotation.y=-Math.PI/2;sign.position.set(216.62,2.47,16);root.add(sign)
- // Level rear extension and flush stone inlay around the sanctum
- slab(-11.1,0,2.22,4.4,24.2,1.46,cream)
- slab(-13.18,0,3.04,.14,24,.86,rose)
- for(const x of [-12.39,-10.45])slab(x,0,2.24,.065,23.6,.024,gold)
- for(const side of [-1,1]){
-  for(const y of [10,11.8])slab(-.7,side*y,2.24,21.9,.06,.025,gold)
- }
  slab(87.5,152,.364,39,8,.38,0xb8b5a9)
  slab(81,107,.365,8,82,.415,0xc5bfb4)
  slab(156.125,0,1.75,52.25,14.4,1.55,cream)
@@ -112,8 +106,9 @@ export function accessible(x,y){return pathSurface(x,y)&&unblocked(x,y)}
 
 function pathSurface(x,y){
  const a=Math.abs(y),near=(X,Y,r)=>Math.hypot(x-X,a-Y)<r
- if(x>=-12.9&&x<=-9&&a<=11.8)return true
- if(x>=-9&&x<12&&a>=9.7&&a<11.85)return true
+ // R28: the parikrama is inside the temple, round the Garbhagriha (walls in inner.js).
+ if(x>=-6.4&&x<=9.6&&a>=5.3&&a<=7.5)return true
+ if(x>=-6.4&&x<=-4&&a<=7.5)return true
  if(stand(x,y))return true
  if(x>=6.1&&x<=11.75&&a<11.85)return true
  if(x>=-.13&&x<10.1&&a<1.65)return true
@@ -220,7 +215,7 @@ export function routeHome(x,y){
 function sanctumPortal(T,root){
  const portal=new T.Group()
  portal.position.set(6.07,2.22,0);portal.rotation.y=Math.PI/2;root.add(portal)
- const blocks=[],round=[],stone=0xf0dbc1,shade=0xcab192,gold=0xe7b95c,silver=0xd5cdc0,dark=0x594330
+ const blocks=[],round=[],stone=0xe4e7ec,shade=0xb9bec6,gold=0xf0bb4a,silver=0xd9dde3,dark=0x4a4d55
  const box=(...a)=>blocks.push(a),oval=(...a)=>round.push(a)
  function stroke(x,y,X,Y,z,r,c){
   oval((x+X)/2,(y+Y)/2,z,Math.hypot(X-x,Y-y)+r,r,r,c,Math.atan2(Y-y,X-x))
@@ -257,26 +252,13 @@ function sanctumPortal(T,root){
   }
   stroke(p,3.65,p-.115,3.73,1.05,.026,dark)
   stroke(p,3.65,p+.135,3.82,1.05,.018,dark)
-  // Inset repoussé guardian, headdress, raised hand and gada.
+  // Embossed silver door panels with lotus roundels, as on the real silver front. No figures are drawn.
   const x=k*2.86
-  box(x,2.22,.41,1.04,3.74,.18,dark)
-  box(x,2.22,.515,.94,3.62,.052,0x948679)
-  for(const d of [-1,1]){
-   box(x+d*.48,2.22,.58,.05,3.7,.07,gold)
-   stroke(x+d*.105,1.68,x+d*.15,.91,.61,.17,silver)
-   oval(x+d*.15,.83,.65,.24,.14,.18,silver)
-   stroke(x+d*.18,2.64,x+d*.32,2.23,.65,.13,silver)
-   stroke(x+d*.32,2.23,x+d*.29,d===k?2.04:2.55,.71,.115,silver)
-   oval(x+d*.06,3.02,.806,.039,.025,.025,dark)
-  }
-  oval(x,2.38,.63,.54,.82,.25,silver)
-  oval(x,1.84,.65,.58,.73,.27,0xc3ad85)
-  oval(x,2.12,.78,.51,.09,.06,gold)
-  oval(x,3,.68,.35,.46,.26,silver);crown(x,3.22,.68,.405)
-  oval(x,2.56,.77,.13,.17,.06,gold)
-  box(x+k*.34,1.77,.79,.047,1.83,.05,gold)
-  oval(x+k*.34,1.03,.79,.23,.32,.2,gold)
-  rosette(x,3.8,.6,.14)
+  box(x,2.22,.41,1.04,3.74,.18,shade)
+  for(let j=0;j<4;j++){const y=.86+j*.9
+   box(x,y,.52,.86,.78,.06,stone);box(x,y,.56,.7,.62,.05,shade);rosette(x,y,.63,.21)
+   for(const u of [-1,1])for(const v of [-1,1])oval(x+u*.29,y+v*.25,.62,.1,.1,.06,gold)}
+  for(const d of [-1,1])box(x+d*.5,2.22,.56,.05,3.7,.08,gold)
  }
  box(0,5.49,.12,7.35,2.21,.48,stone)
  for(const [y,w] of [[4.43,5.12],[4.59,5.46],[4.8,6.04],[5.39,6.27],[6.62,6.3]])box(0,y,.46,w,.14,.43,shade)
@@ -286,34 +268,13 @@ function sanctumPortal(T,root){
   rosette(x,5.1,.63,.156)
   box(x,4.69-.08*Math.cos(i),.74,.275,.285,.042,gold,.13*Math.sin(i))
  }
- // Sheshashayi Vishnu above the lintel, on seven hoods over the ocean.
+ // Carved band above the lintel: a row of lotus roundels between beads.
  box(0,6,.42,4.48,1.19,.17,gold)
- box(0,6,.52,4.34,1.08,.05,0x225457)
- for(let j=0;j<3;j++)for(let i=-9;i<=9;i++)
-  oval(i*.222,5.56+j*.056+.017*Math.sin(i*1.7),.56,.28,.034,.04,0x77bdb3)
- for(let i=0;i<18;i++)oval(-1.41+i*.166,5.79,.63,.32,.18,.14,0xbc9356)
- for(let j=-3;j<=3;j++){
-  const a=j*.41
-  const x=-1.27+.49*Math.sin(a),y=6.02+.36*Math.cos(a)
-  stroke(-1.48,5.87,x,y,.64,.055,gold)
-  oval(x,y,.68,.148,.25,.09,gold,-a)
-  oval(x,y+.04,.73,.045,.06,.03,dark)
- }
- const blue=0x68b9d1
- oval(-1.13,6.04,.78,.28,.26,.15,blue);crown(-1.14,6.16,.78,.23)
- oval(-.64,5.99,.78,.84,.275,.16,blue,-.11)
- stroke(-.9,6,-1.4,5.96,.85,.082,blue)
- stroke(-.88,6.03,-.39,5.9,.87,.074,blue)
- stroke(-.75,6.07,-.57,6.27,.8,.062,blue)
- oval(-.55,6.31,.82,.15,.15,.055,gold)
- oval(.09,5.97,.76,.99,.23,.17,gold)
- stroke(.27,6.02,1.22,5.91,.79,.12,gold)
- stroke(.24,5.94,1.31,5.88,.84,.08,blue)
- oval(1.53,6,.74,.28,.43,.16,0xd36244)
- oval(1.48,6.23,.77,.17,.2,.11,gold);crown(1.48,6.34,.77,.15)
- stroke(1.48,6.08,1.24,5.91,.85,.065,gold)
+ box(0,6,.52,4.34,1.08,.05,shade)
+ for(let j=-3;j<=3;j++)rosette(j*.6,6,.62,j?.2:.3)
+ for(let i=-14;i<=14;i++)for(const y of [5.52,6.48])oval(i*.15,y,.58,.09,.09,.07,stone)
  for(const [rows,geo] of [[blocks,new T.BoxGeometry()],[round,new T.SphereGeometry(.5,12,8)]]){
-  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.56,metalness:.23}),rows.length)
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.38,metalness:.28}),rows.length)
   const obj=new T.Object3D()
   rows.forEach(([x,y,z,w,h,d,c,a=0],i)=>{
    obj.position.set(x,y,z);obj.rotation.z=a;obj.scale.set(w,h,d);obj.updateMatrix()

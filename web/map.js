@@ -224,7 +224,7 @@ export function setupMap({ views, stroll, goView, button, ready=()=>true }) {
     render()
     dialog.showModal()
   })
-  fetch(new URL('./town.json?r38', import.meta.url))
+  fetch(new URL('./town.json?r40', import.meta.url))
     .then(response => response.ok ? response.json() : [])
     .then(data => {
       roads = data.filter(([, , z, width, depth, height, , color]) =>

@@ -1,13 +1,16 @@
-import {registerBox} from './collision.js?r38'
-import {views} from './destinations.js?r38'
-import {gallery} from './gallery.js?r38'
-import {passages,elevation} from './paths.js?r38'
+import {registerBox} from './collision.js?r40'
+import {views} from './destinations.js?r40'
+import {gallery} from './gallery.js?r40'
+import {passages,elevation} from './paths.js?r40'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r38'
-import {festival} from './festival.js?r38'
-import {toranDwar,toranFootprints} from './toran.js?r38'
+import {walking} from './walk.js?r40'
+import {festival} from './festival.js?r40'
+import {skinned,skinOf,weathered} from './surfaces.js?r40'
+import {interior,spires,taper} from './inner.js?r40'
+import {buildings,fittings,clearOf} from './buildings.js?r40'
+import {toranDwar,toranFootprints} from './toran.js?r40'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -64,7 +67,7 @@ const slug=n=>n.toLowerCase().replaceAll(' ','-')
 const fromHash=()=>{let j=views.findIndex(v=>slug(v[0])===location.hash.slice(1));return j<0||j===23?17:j}
 current=fromHash()
 
-for(let j of [17,3,5,46,8,47,4,13,50,51,52,24,25]){
+for(let j of [17,3,5,57,8,58,4,13,61,62,64,63,24,31,65,32,37,25]){
  place.add(new Option(({17:'Temple approach',3:'Full complex',11:'Sanctum',24:'Darshan'})[j]||views[j][0],j))
 }
 {const g=document.createElement('optgroup');if(g.append){g.label='Review places';const s0=views.findIndex(v=>v[0]==='Toran Dwar');views.forEach((v,j)=>{if(j>=s0&&j<s0+11)g.append(new Option(v[0],j))});place.append(g)}}
@@ -83,6 +86,8 @@ const toranAt={x:-227,z:-138.3,angle:1.4155,span:22}
 toranDwar(T,s,fest,toranAt)
 for(const f of toranFootprints(toranAt)){const X=f.x,Y=-f.z;registerBox(.997564*X-.069756*Y,.069756*X+.997564*Y,f.w,f.d,(f.angle??0)+Math.PI/45)}
 gallery(s,fest,render)
+interior(T,s,fest);spires(T,s,fest)
+const built=buildings();fittings(T,s,built)
 s.add(new T.HemisphereLight(0xfff9ed,0xb2a493,1.65));let sun=new T.DirectionalLight(0xfff4da,2.2);sun.position.set(80,100,65);s.add(sun)
 sun.target.position.set(81,0,5.66);sun.position.set(161,100,70);s.add(sun.target)
 Object.assign(sun.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:1,far:330})
@@ -119,32 +124,29 @@ for(let [x,y,z,p] of [[5,1,5,22],[5,-2,4,17],[15,0,6,32],[41,0,6,32]]){
  const lamp=new T.PointLight(0xffefd3,p,10);lamp.position.set(.99756*x+.06976*y,z,.06976*x-.99756*y);s.add(lamp)
 }
 
-// Cast concrete carriageways. Keep the surveyed endpoints and leave junctions unpainted.
+// Cast concrete carriageways. No painted lines: the photographs show bare slabs. Joints come from surfaces.js.
 function finishRoads(rows){
  const marks=[]
  for(const row of rows){
   const [x,y,z,w,d,h,t,color]=row
   if(!['bcb6ac','c1b9af','b8b5a9'].includes(color)||h>.25||d<3)continue
-  row[7]=color==='b8b5a9'?'c9c1b4':'adaaa4'
-  if(w<17||w<d*2||Math.hypot(x,y)>1050)continue
-  const c=Math.cos(t),s=Math.sin(t),top=z+h/2+.009
-  function strip(u,v,l,b,col){
-   marks.push([x+c*u-s*v,y+s*u+c*v,top,l,b,.008,t,col])
-  }
-  for(const side of [-1,1])strip(0,side*(d/2-.24),w-10,.105,'eee9d9')
-  for(let u=7;u<w-6;u+=6){
-   if(d>=5.8)strip(u-w/2,0,2.4,.115,'f6f2df')
-   strip(u-w/2-1.8,0,.032,d-.65,'918e86')
-  }
+  row[7]=color==='b8b5a9'?'c9c1b4':'bcb3a3'
  }
  rows.push(...marks)
 }
+// Uneven leaf mass instead of a smooth ball.
+function foliage(){
+ const g=new T.IcosahedronGeometry(1,2),a=g.attributes.position,v=new T.Vector3()
+ for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);const n=Math.sin(v.x*7.1+v.y*3.3)*Math.sin(v.y*6.7+v.z*4.1)*Math.sin(v.z*7.9+v.x*2.7);v.multiplyScalar(1+.24*n+.06*Math.sin(23*v.x+17*v.y+19*v.z));a.setXYZ(i,v.x,v.y,v.z);v.normalize();g.attributes.normal.setXYZ(i,v.x,v.y,v.z)}
+ return g
+}
 const layerMeshes={}
 const reliefColors={d9aa8d:'dfb59f',efc6a5:'edc7b0',ac7964:'ba8775',d2c3a4:'deb39e',ac9679:'c49581',d6c09c:'e7bea8'}
-const stonePalette={creamEdge:0xf5d294,creamDrum:0xffefce,stone:0xdfb59f,sand:0xdfb59f,arch:0xeac0a9,rib:0xca9884,plinth:0xe2b49d,trim:0xeec9b1,boss:0xe9baa2,terrace:0xd5aa96,link:0xd7a993,joint:0xa77969,cover:0xdfb59f,roundroof:0xffe6b8,ivory:0xeac2ad,grille:0xbc8972,entryGate:0xbc8972,edge:0xd0a28a,gold:0xe5b599,brass:0xcc9880}
+const stonePalette={creamEdge:0xf5d294,creamDrum:0xffefce,stone:0xd9b69c,sand:0xdbb99f,arch:0xe3c2a8,rib:0xc69d85,plinth:0xd9b297,trim:0xe8ccb2,boss:0xe0ba9f,terrace:0xcfa990,link:0xd2a98f,joint:0xa07a67,cover:0xd9b69c,roundroof:0xffe6b8,ivory:0xeac2ad,grille:0xbc8972,entryGate:0xbc8972,edge:0xd0a28a,gold:0xe5b599,brass:0xcc9880}
 
 const ground=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshStandardMaterial({color:0xc2ae88,roughness:1})   /* R26: dusty ground as on the satellite */)
 ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;s.add(ground)
+weathered(T,ground.material,'soil')
 s.fog=null
 const sky=new T.Mesh(new T.SphereGeometry(19000,40,24),new T.ShaderMaterial({
 side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x609bce)},low:{value:new T.Color(0xeee7d9)}},
@@ -158,14 +160,15 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r38').then(res=>res.json()).then(rows=>{
+ fetch(k+'.json?r40').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false
    return true
   })
-  if(k==='town')finishRoads(rows)
-  const geo=k==='crowns'?new T.CylinderGeometry(.5,.5,1,12):k==='plants'?new T.IcosahedronGeometry(1,1):new T.BoxGeometry()
+  let source=[]
+  if(k==='town'){rows=rows.filter(clearOf);for(const q of rows)if(q[7]==='e8b15a')q[7]='dbb99f';rows.push(...built.rows);source=rows.map(q=>q[7]);finishRoads(rows)}
+  const geo=k==='crowns'?new T.CylinderGeometry(.5,.5,1,12):k==='plants'?foliage():new T.BoxGeometry()
   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.91}),rows.length)
   const obj=new T.Object3D()
   rows.forEach(([x,y,z,w,d,h,t,color],i)=>{
@@ -182,7 +185,10 @@ for(const k of ['town','plants','details','corridor','crowns']){
    obj.position.set(x,z,-y);obj.rotation.y=t;obj.scale.set(w,h,d);obj.updateMatrix()
    mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color('#'+(reliefColors[color]||color)))
   })
-  fest.wash(mesh.material);mesh.receiveShadow=true;mesh.castShadow=true;s.add(mesh);layerMeshes[k]=mesh;if(permanent){r.shadowMap.needsUpdate=true;render()}else setLayer(k)
+  fest.wash(mesh.material)
+  if(k==='town'||k==='corridor')skinned(T,mesh,rows.map((q,i)=>q[8]??(k==='town'?i>=source.length?0:skinOf(q,source[i]):Math.max(q[3],q[4])>1.6?3:0)),i=>rows[i][2]-rows[i][5]/2>2)
+  if(k==='plants')weathered(T,mesh.material,'leaf',true)
+  mesh.receiveShadow=true;mesh.castShadow=true;s.add(mesh);layerMeshes[k]=mesh;if(permanent){r.shadowMap.needsUpdate=true;render()}else setLayer(k)
  }).catch(()=>{if(permanent)return window.fallback();note.textContent='Layer unavailable · '+k})
 }
 const hallLights=[]
@@ -209,7 +215,7 @@ if([1095,1301,1159,1160,1365,1366,1249,1455,1516,1518,1520,1522,1224,1430,1226,1
 if(id===1245||id===1451||id>=1250&&id<=1253||id>=1456&&id<=1459)return
 if(id>=1537&&id<=1583&&id!==1560)return
 if(id>=30&&id<=38||id>=3383&&id<=3387||id>=3552&&id<=3556||id>=3543&&id<=3550||id>=3712&&id<=3719)return
-if([1088,1089].includes(id)||id>=4245&&id<=4313||id>=4322&&id<=4390||id>=1647&&id<=1710&&(id-1647)%7===0)return
+if([39,40,41,42,43,1295,1501,7742,7743,7744,8082,8083,8084,8422,8423,8424].includes(id)||[1088,1089].includes(id)||id>=4245&&id<=4313||id>=4322&&id<=4390||id>=1647&&id<=1710&&(id-1647)%7===0)return
 if(['stone1298','stone1092'].includes(m.name))return
 let col=m.material.name;if(id>=1584&&id<=1643)col=id>1600||id===1585?'creamEdge':'creamDrum';
 if(id>=3720&&id<=6582&&['gold','brass','silver','ivory'].includes(col))col='inner'+col
@@ -218,7 +224,8 @@ if(col==='tile')m.material.color.setRGB(.65,.8,1)
 if(!mats[col]){let material=mats[col]=m.material.clone();if(col!=='murti'){material.metalness*=.66;
 if(['silver','rail'].includes(col))material.roughness=.36
 if(col.startsWith('inner')){
- material.metalness=col==='innerivory'?0:.35;material.roughness=.32
+ material.metalness=col==='innerivory'?0:.3;material.roughness=col==='innerivory'?.8:.32
+ if(col==='innerivory')material.color.setHex(0xe3c0a9)
  if(col==='innersilver')material.color.setHex(0xe4e8f0)
  if(col==='innergold'||col==='innerbrass')material.color.setHex(col==='innergold'?0xffc443:0xd79a32)
 }
@@ -226,8 +233,9 @@ if(col==='finial'){material.color.setHex(0xffbe38);material.roughness=.26;materi
 const lawn=col==='dry'||col==='garden'
 if(col.startsWith('cream'))material.emissive.setHex(0x423622)
 if(lawn||stonePalette[col]){
- material.color.setHex(lawn?0x499434:stonePalette[col]);material.metalness=0;material.roughness=.82
- material.userData.relief=lawn?'grass':'stone'
+ material.color.setHex(lawn?0x86a35c:stonePalette[col]);material.metalness=0;material.roughness=.82
+ if(!lawn)material.userData.relief='stone';else material.map=null
+ material.userData.weather=lawn?'grass':'stone'
 }}}
 let geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();geo.applyMatrix4(m.matrixWorld);let lift=0
 // R25: the old yard shells where Yashoda Vihar stands are replaced by its measured block in town.json.
@@ -245,6 +253,9 @@ if(id===39){
 }else if(id>=40&&id<=44||id===1295||id===1501||id>=5445&&id<=6582||col==='murti'||m.name.startsWith('Darshan_')){
  geo.translate(-recess*Math.cos(axis),0,-recess*Math.sin(axis))
 }
+if(id>=6583&&id<=7776)taper(geo,0,0,0,12.2,34.9,.68)
+else if(id>=7777&&id<=8116)taper(geo,0,5.2,-12,12.2,22.2,.72)
+else if(id>=8117&&id<=8456)taper(geo,0,5.2,12,12.2,22.2,.72)
 if(lift)geo.translate(0,lift,0);
 (groups[col]??=[]).push(geo.attributes.position.array);if(geo.attributes.uv)(uvs[col]??=[]).push(geo.attributes.uv.array)})
 for(let col in groups){let ar=groups[col],v=new Float32Array(ar.reduce((n,a)=>n+a.length,0)),k=0;for(let a of ar){v.set(a,k);k+=a.length}let geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(v,3));if(uvs[col]){
@@ -253,7 +264,7 @@ for(const a of uvs[col]){uv.set(a,start);start+=a.length}
 geo.setAttribute('uv',new T.BufferAttribute(uv,2));delete uvs[col]
 if(col!=='murti'&&!mats[col].normalMap){mats[col].bumpMap=mats[col].map;mats[col].bumpScale=0.04}
 }
-geo.computeVertexNormals();const part=new T.Mesh(geo,mats[col]);part.castShadow=part.receiveShadow=col!=='murti';if(col==="entryGate")gate=part;if(col!=="murti")fest.wash(part.material);s.add(part)}
+geo.computeVertexNormals();const part=new T.Mesh(geo,mats[col]);part.castShadow=part.receiveShadow=col!=='murti';if(col==="entryGate")gate=part;if(col!=="murti")fest.wash(part.material);{const w=part.material.userData.weather||(/^(leaf|juniper|olive)$/.test(col)?'leaf':col==='marble'?'marble':/^(paving|walk|court|apron|vip)$/.test(col)?'concrete':'');if(w)weathered(T,part.material,w);if(col==='marble'){part.material.color.setHex(0xf3efe6);part.material.map=part.material.bumpMap=part.material.normalMap=null}}s.add(part)}
 for(let key in groups)delete groups[key];byId("load").hidden=true;byId("map").disabled=byId("walk").disabled=false;shade();note.textContent='Drag to orbit · Pinch to zoom · Two fingers to pan';view(current)
 },undefined,window.fallback)
 
