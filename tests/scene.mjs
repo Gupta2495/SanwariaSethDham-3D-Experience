@@ -20,7 +20,7 @@ function elem(){return {clientWidth:1280,clientHeight:800,get firstElementChild(
 const cv={getContext:()=>new Proxy({},{get:()=>()=>{}}),cloneNode:()=>cv};const document={addEventListener(){},createElement:()=>cv,querySelector:elem,querySelectorAll:()=>[],getElementById:k=>fields[k]??=elem(),body:elem()}
 const devicePixelRatio=1
 class ResizeObserver{constructor(f){this.f=f}observe(){this.f()}}
-let code=['surfaces.js','inner.js','buildings.js','destinations.js','collision.js','fleet.js','gallery.js','paths.js','festival.js','toran.js','visitor.js','walk.js','app.js'].map(k=>fs.readFileSync(k,'utf8').replace(/^import .*$/gm,'').replaceAll('export const','const').replace('export let','let').replaceAll('export function','function')).join('\n')
+let code=['surfaces.js','land.js','inner.js','buildings.js','destinations.js','collision.js','fleet.js','gallery.js','paths.js','festival.js','toran.js','visitor.js','walk.js','app.js'].map(k=>fs.readFileSync(k,'utf8').replace(/^import .*$/gm,'').replaceAll('export const','const').replace('export let','let').replaceAll('export function','function')).join('\n')
 const setupMap=()=>{}
 eval(code.replace('function walking(', 'function walking(').replace('const $=id=>','const allowed=accessible,floor=elevation;const $=id=>')+`;
 const allowed=accessible,floor=elevation
