@@ -2,7 +2,14 @@
 
 Compact state for a new Claude Code or Codex session. Update it whenever something here changes.
 
-## Now (20 Dec 2026)
+## R28 (25 Dec 2026)
+
+- Branch `r28-real-materials`, on top of R27. The owner approved publishing it in chat on 25 Dec 2026.
+- The parikrama is inside the temple, round the Garbhagriha. The old path on the outside plinth is gone. `tests/scene.mjs` walks the full loop.
+- Yashoda Vihar, Nand Niketan and the New Dharamshala follow photographs. Concrete, plaster, stone, soil and leaves have procedural textures.
+- Details and what is estimated: the R28 section in `model-history.md`.
+
+## Before R28 (20 Dec 2026)
 
 - Live: https://spaces.nivantdigitech.com (landing) and `/sanwaliya-seth` (3D visit), served by Worker `sanwariasethdham-3d-experience` from GitHub `main/web/`.
 - `main` = befda9f (ChatGPT archive commit). Production files and the deployed Worker were byte-identical to it on 20 Dec 2026.

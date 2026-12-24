@@ -232,3 +232,17 @@ Architect review v2 changes:
 - South road dead-end joined (R_sw); market cut by four north-south shop lanes with awnings; hotel frontage south of the Toran road.
 - Shed and counter roofs coloured, walls neutral; barrel-vault striped shed east of the bridges with a tree line; bus yard dusty with a shelter.
 - Window bands on large blocks. Asset versions ?r38.
+
+## R28 (25 Dec 2026)
+Compared with public Google Maps and web photographs and one photograph from the owner. They were viewed for reference only and none is in the repository.
+- Parikrama: the solid blocks round the sanctum (GLB ids 39-43, 1295, 1501) are hidden and rebuilt hollow in `inner.js`. A 2.8 m wide corridor runs from the mandap round the back of the Garbhagriha and out the other side. The outside path is removed. **Estimated:** corridor width, height, wall finish and lamps; no photograph of it was found.
+- Garbhagriha front: silver cladding, embossed lotus door panels and a silver counter. The earlier simplified figures on the portal were removed. The deity image is unchanged.
+- Mandap: gold cusped arches and sleeves over carved pink pillars, white marble floor, brass railings, as photographed.
+- Shikhar: narrows on a curve, attached spires, stone disc and larger gold crowns. Spire counts and heights are estimated.
+- Yashoda Vihar: front on the east, facing the campus exit gate (confirmed by the owner), after his photograph. Other sides are partly inferred.
+- Nand Niketan: yellow galleries and red pierced parapets. The gateway is placed on the long south side; which side it is on in reality is not verified.
+- New Dharamshala: cream floors, brown bands, open ground floor, on the measured ring.
+- Toran Dwar: taller, carved piers, winged crests. The figure relief of the real crest is left as a lotus.
+- Roads: cast concrete slabs with joints, broom marks, cracks, wheel tracks and dusty edges. Painted lane lines removed.
+- Viewpoint menu: indexes had been wrong since R25 and are corrected.
+- `artwork/model/rework28.py` removes the replaced boxes from `town.json`; run it after `town.py`. Asset versions ?r40.
