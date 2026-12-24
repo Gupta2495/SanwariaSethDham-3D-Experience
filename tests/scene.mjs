@@ -20,7 +20,7 @@ function elem(){return {clientWidth:1280,clientHeight:800,get firstElementChild(
 const cv={getContext:()=>new Proxy({},{get:()=>()=>{}}),cloneNode:()=>cv};const document={addEventListener(){},createElement:()=>cv,querySelector:elem,querySelectorAll:()=>[],getElementById:k=>fields[k]??=elem(),body:elem()}
 const devicePixelRatio=1
 class ResizeObserver{constructor(f){this.f=f}observe(){this.f()}}
-let code=['destinations.js','collision.js','fleet.js','gallery.js','paths.js','festival.js','toran.js','visitor.js','walk.js','app.js'].map(k=>fs.readFileSync(k,'utf8').replace(/^import .*$/gm,'').replaceAll('export const','const').replace('export let','let').replaceAll('export function','function')).join('\n')
+let code=['surfaces.js','inner.js','buildings.js','destinations.js','collision.js','fleet.js','gallery.js','paths.js','festival.js','toran.js','visitor.js','walk.js','app.js'].map(k=>fs.readFileSync(k,'utf8').replace(/^import .*$/gm,'').replaceAll('export const','const').replace('export let','let').replaceAll('export function','function')).join('\n')
 const setupMap=()=>{}
 eval(code.replace('function walking(', 'function walking(').replace('const $=id=>','const allowed=accessible,floor=elevation;const $=id=>')+`;
 const allowed=accessible,floor=elevation
@@ -61,6 +61,10 @@ let bad=[]
 for(let i=a;i<=b;i+=.25)if(!(d?allowed(y,i*k):allowed(i,y*k)))bad.push(i)
 if(bad.length)throw Error(k,y,bad.slice(0,24),bad.length)
 }}
+ // R28: a full parikrama inside the temple, and no path on the old outside plinth.
+ const loop=[[8,1.4],[8,6.4],[-5.2,6.4],[-5.2,-6.4],[8,-6.4],[8,-1.4]]
+ for(let i=1;i<loop.length;i++)for(let t=0;t<=1;t+=.004){const x=loop[i-1][0]+(loop[i][0]-loop[i-1][0])*t,y=loop[i-1][1]+(loop[i][1]-loop[i-1][1])*t;if(!allowed(x,y)||!freeStep(x,y))throw Error('parikrama '+x.toFixed(2)+' '+y.toFixed(2))}
+ for(const [x,y] of [[-11,0],[-11,8],[0,10.8],[0,-10.8]])if(allowed(x,y))throw Error('outside parikrama')
  for(let id of ['night','day','night'])byId(id).onclick()
  byId('walk').onclick()
  if(gate.visible)throw Error('gate')
