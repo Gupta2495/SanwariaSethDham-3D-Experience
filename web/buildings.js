@@ -1,10 +1,11 @@
 // buildings.js - R28: the dharamshalas, shaped after photographs on measured footprints.
 // Yashoda Vihar after the owner's own photo; Nand Niketan and the New Dharamshala after their Google Maps photos (not copied).
+import {SHIFT} from './roads.js?r41'
 // Rows use the town.json layout [x, y, zCentre, width, depth, height, angle, colour, skin] in the map frame.
 const rad=d=>d*Math.PI/180
 const PINK='f0b3a1',RUST='a4412f',CREAM='efe6d2',WHITE='f1efe8',TILE='a9684a',YELLOW='e6c871',RED='bf4a43',OLD='e9dcc6'
-// The street in front of Nand Niketan is open in its photo: no houses there.
-export function clearOf([x,y,,w,d,h]){const t=rad(-8.9),X=x+200,Y=y-95.5,u=X*Math.cos(t)+Y*Math.sin(t),v=-X*Math.sin(t)+Y*Math.cos(t);return !(Math.abs(u)<44&&v>-52&&v<-22&&w<14&&d<14)}
+// The road in front of Nand Niketan's west gate is open: no houses there.
+export function clearOf([x,y,,w,d,h]){x-=SHIFT[0];y-=SHIFT[1];const t=rad(-8.9),X=x+200,Y=y-95.5,u=X*Math.cos(t)+Y*Math.sin(t),v=-X*Math.sin(t)+Y*Math.cos(t);return !(u>-54&&u<-37&&Math.abs(v)<27&&h>1&&w<20&&d<20)}
 export function buildings(){
  const rows=[],signs=[],heads=[]
  // Frame at (cx,cy), u along deg, v to its left. b(u,v,zBase,w,d,h,colour,skin)
@@ -83,19 +84,18 @@ export function buildings(){
  }
  // ---- Nand Niketan: yellow galleries with red pierced parapets, shops below, gateway in the middle of the long side ----
  {const F=frame(-200,95.5,-8.9),W=73,D=46,H=11.6,c=[-W/2+12,W/2-12,-D/2+12,D/2-12]
-  block(F,[[-W/2,W/2,-D/2,D/2]],[c,[-W/2,W/2,-D/2,-D/2+2.4,0]],H,YELLOW)
+  block(F,[[-W/2+2.4,W/2,-D/2,D/2]],[c,[-W/2+2.4,c[0],-2.6,2.6,3.8]],H,YELLOW)
   F.b(0,D/2+.06,0,W+.1,.2,H,PINK,2)   // plain pink wall towards the Toran road, as in the gate photo
-  // open the south gallery and the gateway by rebuilding that strip
-  for(let i=rows.length-1;i>=0;i--){const r=rows[i],[x,y]=F.at(0,-D/2+1.2);const t=rad(F.deg),v=-(r[0]-F.at(0,0)[0])*Math.sin(t)+(r[1]-F.at(0,0)[1])*Math.cos(t);if(r[7]===YELLOW&&r[4]<2.6&&Math.abs(v+D/2-1.2)<.3)rows.splice(i,1)}
   F.b((c[0]+c[1])/2,(c[2]+c[3])/2,.02,c[1]-c[0],c[3]-c[2],.12,'c4bcae',6)
-  const S=F.sub(0,-D/2,180)
-  S.b(0,-1.2,0,W,2.4,.3,'c6bfb0',3)
-  for(const [a1,a2] of [[-W/2,-3],[3,W/2]]){S.b((a1+a2)/2,-2.35,.2,a2-a1,.14,3.6,YELLOW,5);for(let a=a1+.4;a<=a2;a+=4){S.b(a,-.25,.2,.5,.5,3.7,'e2bf66',0)}}
-  for(const z of [4.1,7.75])gallery(S,-W/2,W/2,z,3.4,2.3,'ecd48a','edd488',RED,true)
-  S.b(0,.3,11.25,W+.6,3.2,.22,'d9c9a4',3);S.b(0,1.75,11.35,W+.6,.25,.5,RED,3)
-  S.b(0,-2.2,0,5.6,.3,3.7,'2b2620',0);S.b(0,.95,3.55,4.4,.08,.05,RED,0)
+  // R29: gate, shops and galleries on the west side (owner)
+  const S=F.sub(-W/2,0,90),L=D
+  S.b(0,-1.2,0,L,2.4,.3,'c6bfb0',3)
+  for(const [a1,a2] of [[-L/2,-3],[3,L/2]]){S.b((a1+a2)/2,-2.35,.2,a2-a1,.14,3.6,YELLOW,5);for(let a=a1+.4;a<=a2;a+=4){S.b(a,-.25,.2,.5,.5,3.7,'e2bf66',0)}}
+  for(const z of [4.1,7.75])gallery(S,-L/2,L/2,z,3.4,2.3,'ecd48a','edd488',RED,true)
+  S.b(0,.3,11.25,L+.6,3.2,.22,'d9c9a4',3);S.b(0,1.75,11.35,L+.6,.25,.5,RED,3)
+  S.b(0,.95,3.55,4.4,.08,.05,RED,0)
   S.sign(0,.22,4.62,6.4,1.15,'नन्द निकेतन\nधर्मशाला',{ink:'#2d5a3c',paper:'#e9e4d3'})
-  for(let k=0;k<9;k++){const a=-W/2+4+k*8;if(Math.abs(a)>4)S.b(a,1.3,3.1,6.2,2.7,.08,['9a9a90','b8443a','5f7486','c9a24b'][k%4],3)}
+  for(let k=0;k<6;k++){const a=-L/2+3.6+k*7.8;if(Math.abs(a)>4)S.b(a,1.3,3.1,6.2,2.7,.08,['9a9a90','b8443a','5f7486','c9a24b'][k%4],3)}
  }
  // ---- New Dharamshala (Shri Sanwaliya Seth New Cottage Hotel): cream floors, brown bands, open stilt parking below ----
  {const F=frame(-52.9,-281.9,-16.3),W=121,D=67.6,H=11.2,B='bd8260',C='f0e8da'
@@ -106,12 +106,31 @@ export function buildings(){
     for(let a=-w/2+.6;a<w/2;a+=1.9)F.b(u+a,v+s*(d/2+.05),H,.95,.3,.6,B,0)}
    for(const s of [-1,1]){for(let a=-d/2+.5;a<=d/2;a+=4)F.b(u+s*(w/2-.35),v+a,.05,.45,.45,3.2,'e6ddcd',0);for(let a=-d/2+.6;a<d/2;a+=1.9)F.b(u+s*(w/2+.05),v+a,H,.3,.95,.6,B,0)}}
   wing(0,D/2-7,W,14);wing(0,-D/2+7,W,14);wing(-W/2+7,0,14,D-28);wing(W/2-7,0,14,D-28);wing(0,0,46,22)
-  for(const s of [-1,1]){F.b(s*35,0,.02,21,D-31,.14,'b9a585',6)   // bare courts, as on the satellite view
-   F.b(s*35,0,.021,2,2,.14,'b9a585',6);F.b(s*35,0,.03,2,D-31,.16,'cfc7b8',6)}
+  for(const s of [-1,1]){F.b(s*35,0,.02,21,D-31,.14,'5f7f35',4);for(const q of [-9,0,9])F.b(s*35+(q?3:-4),q,.16,2.2,2.2,.9,'4f7a3a',0)   // garden courts (owner);F.b(s*35,0,.03,2,D-31,.16,'cfc7b8',6)}
   for(const u of [-48,-20,18,46])F.b(u,D/2-6,H,3.4,3.4,2.1,C,2)
-  const E=F.sub(W/2,0,-90);E.sign(0,.35,8.6,13,2.1,'श्री सांवलिया सेठ\nन्यू कॉटेज होटल',{ink:'#8c1f3b',paper:'#f3eef6'})
+  const E=F.sub(0,D/2,0)   // main entrance on the north (owner)
+  E.b(0,2.2,0,16,4.4,.35,'cfc7b8',3);for(const a of [-7,-2.6,2.6,7])E.b(a,3.9,.35,.6,.6,3.7,'e6ddcd',0);E.b(0,2.2,4.05,16.4,5,.5,B,3);E.b(0,2.1,4.55,15,4,3.2,C,2);E.b(0,2.1,7.75,15.6,4.6,.35,B,3);E.b(0,.12,.35,5,.12,3.2,'4a3a2c',0)
+  E.sign(0,.45,9.5,13,2.1,'श्री सांवलिया सेठ\nन्यू कॉटेज होटल',{ink:'#8c1f3b',paper:'#f3eef6'})
   for(const [x,y,w,d,deg] of [[-59.7,-345,40,14,75],[-23.5,-376.8,77,7.4,-12],[-16,-360,32,13,75]]){const Q=frame(x,y,deg);Q.b(0,0,0,w,d,8,C,2);for(const z of [3.2,7.3])Q.b(0,0,z,w+.3,d+.3,.45,B,3);Q.b(0,0,8,w,d,.1,'cdbfa6',3)}
  }
+ // ---- Market: three long rows, shops on both sides, from the parking road to the Toran road (owner) ----
+ {const G=frame(-53,158,-10);G.b(0,0,-.06,64,73,.16,'c4bcae',6)
+  for(const [x,y] of [[-73.5,162.5],[-54,159],[-34.5,155.5]]){const F=frame(x,y,85),L=69,w=12.5;F.b(0,0,0,L,w-1,4.3,'e4d6be',3);F.b(0,0,4.3,L+.6,w+2.2,.28,'cfc4b0',3)
+   for(const [v,r] of [[w/2,0],[-w/2,180]]){const Q=F.sub(0,v,r);Q.b(0,-.4,0,L,.8,4.3,'e8dcc6',5);Q.b(0,.55,4.05,L,1.3,.14,'d9cfbd',3)}
+   for(const v of [-1,1])F.b(0,v*w/2,4.58,L,.16,.8,'e8dcc6',3);for(const a of [-26,-4,20])F.b(a,1,4.58,1.4,1.4,1.4,'24272c',0)}}
+ // ---- New Bhojanshala: gate on the Toran road, straight wall against the parking (owner). Heights and front are estimated ----
+ {const F=frame(-114.5,170.5,-10),W=58,D=71,H=7.6,C='e8b9aa'
+  block(F,[[-W/2,W/2,-D/2,D/2]],[[9,18,4,30],[9,18,-28,-2],[-14,-8,-D/2,-D/2+7,4.4]],H,C)
+  for(const [v1,v2] of [[4,30],[-28,-2]])F.b(13.5,(v1+v2)/2,.02,9,v2-v1,.12,'c9c0b0',6)
+  F.b(-W/2-.12,0,0,.24,D,H+.9,'dfa999',3)
+  const S=F.sub(-11,-D/2,180);for(const k of [-1,1])S.b(k*3.6,.5,0,1.1,1.4,5.2,'d9a58f',3);S.b(0,.5,5,9.2,1.6,2.4,'e8b9aa',3);S.b(0,.5,7.4,10,2,.25,'8a3b40',3);S.b(0,1.5,5.15,11,.12,.22,'6d2a30',0);S.b(0,1.42,5.35,10.6,.12,1.9,'6d2a30',0);S.sign(0,1.5,6.7,10.2,.7,'श्री साँवलियाजी मन्दिर मण्डल, मण्डफिया',{ink:'#f0c95a',paper:'#8c2a33'});S.sign(0,1.5,5.85,10.2,1,'श्री साँवलिया सेठ भोजनशाला',{ink:'#1f3aa8',paper:'#f1df9a'})
+  for(const v of [-1,1])F.b(0,v*(D/2-.08),H,W,.16,.9,C,3);F.b(W/2-.08,0,H,.16,D,.9,C,3)
+  for(const [u,v] of [[-20,-24],[-18,20],[24,28]]){F.b(u,v,H,4,4,2.4,C,2);F.b(u+5,v,H+.2,1.5,1.5,1.5,'24272c',0)}}
+ // ---- Public facilities in the middle of the shop row, facing the parking (owner) ----
+ {const F=frame(-52,226.6,-11.9);F.b(0,0,0,19,9.6,5.4,'cfe0e4',2);F.b(0,0,5.4,20,10.6,.3,'5f8fa6',3);const N=F.sub(0,4.8,0)
+  for(const a of [-7,-4,4,7])N.b(a,.06,.1,1.1,.1,2.2,'4a6b78',0);N.b(0,1,3.1,20,2,.14,'5f8fa6',3);N.sign(0,.12,4.3,8,1,'जन सुविधाएँ',{ink:'#134a5c',paper:'#eef5f6'})}}
+ // Measured on the satellite view; move with the town.
+ for(const r of rows){r[0]+=SHIFT[0];r[1]+=SHIFT[1]}for(const q of signs){q.x+=SHIFT[0];q.y+=SHIFT[1]}for(const q of heads)q.at=[q.at[0]+SHIFT[0],q.at[1]+SHIFT[1]]
  return {rows,signs,heads}
 }
 // Painted name boards and the two black elephant heads of the Yashoda gateway.

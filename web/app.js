@@ -1,17 +1,19 @@
-import {registerBox} from './collision.js?r40'
-import {views} from './destinations.js?r40'
-import {gallery} from './gallery.js?r40'
-import {passages,elevation} from './paths.js?r40'
+import {registerBox} from './collision.js?r41'
+import {views} from './destinations.js?r41'
+import {gallery} from './gallery.js?r41'
+import {passages,elevation} from './paths.js?r41'
 import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
-import {walking} from './walk.js?r40'
-import {festival} from './festival.js?r40'
-import {skinned,skinOf,weathered} from './surfaces.js?r40'
-import {interior,spires,taper} from './inner.js?r40'
-import {land} from './land.js?r40'
-import {buildings,fittings,clearOf} from './buildings.js?r40'
-import {toranDwar,toranFootprints} from './toran.js?r40'
+import {walking} from './walk.js?r41'
+import {festival} from './festival.js?r41'
+import {skinned,skinOf,weathered} from './surfaces.js?r41'
+import {interior,spires,taper} from './inner.js?r41'
+import {land} from './land.js?r41'
+import {corrected,out,inCourt} from './measure.js?r41'
+import {roads,SHIFT} from './roads.js?r41'
+import {buildings,fittings,clearOf} from './buildings.js?r41'
+import {toranDwar,toranFootprints} from './toran.js?r41'
 const byId=id=>document.getElementById(id),stage=byId('stage'),note=byId('note'),place=byId('place')
 let stroll,gate
 const s=new T.Scene,c=new T.PerspectiveCamera(43,1,.08,24000),r=new T.WebGLRenderer({canvas:document.querySelector('canvas'),logarithmicDepthBuffer:true,antialias:true,alpha:true}),o=new OrbitControls(c,r.domElement)
@@ -82,8 +84,8 @@ let [n,x,y,z,l,a,b]=views[j];a-=.06981;o.target.set(.99756*x+.06976*y,z,.06976*x
 document.querySelectorAll('#tools button').forEach((el,j)=>el.onclick=()=>{if(j===2)return view(current);c.position.sub(o.target).multiplyScalar(j?1.3:.77).add(o.target);o.update()})
 const fest=festival(T,s)
 passages(T,s,fest)
-// Toran Dwar across the two carriageways, central pier on the median (R24, zoom 21 satellite view). Map frame (-227,138.3).
-const toranAt={x:-227,z:-138.3,angle:1.4155,span:22}
+// Toran Dwar across the two carriageways, central pier on the median (R24, zoom 21 satellite view). Satellite frame (-227,138.3).
+const toranAt={x:-227+SHIFT[0],z:-138.3-SHIFT[1],angle:1.4155,span:22}
 toranDwar(T,s,fest,toranAt)
 for(const f of toranFootprints(toranAt)){const X=f.x,Y=-f.z;registerBox(.997564*X-.069756*Y,.069756*X+.997564*Y,f.w,f.d,(f.angle??0)+Math.PI/45)}
 gallery(s,fest,render)
@@ -148,6 +150,7 @@ const stonePalette={creamEdge:0xf5d294,creamDrum:0xffefce,stone:0xd9b69c,sand:0x
 const ground=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.MeshStandardMaterial({color:0xc2ae88,roughness:1})   /* R26: dusty ground as on the satellite */)
 ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;s.add(ground)
 weathered(T,ground.material,'soil');land(T,s,ground.material,()=>{r.shadowMap.needsUpdate=true;render()})
+roads(T,s,fest,()=>{r.shadowMap.needsUpdate=true;render()})
 s.fog=null
 const sky=new T.Mesh(new T.SphereGeometry(19000,40,24),new T.ShaderMaterial({
 side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x609bce)},low:{value:new T.Color(0xeee7d9)}},
@@ -161,12 +164,17 @@ function setLayer(k){
 }
 for(const k of ['town','plants','details','corridor','crowns']){
  const permanent=['corridor','crowns'].includes(k)
- fetch(k+'.json?r40').then(res=>res.json()).then(rows=>{
+ const outside=(x,y)=>{const u=.997564*x-.069756*y,v=.069756*x+.997564*y;return u>202||Math.abs(v)>58&&!(u>5&&u<17&&v<66)}
+ fetch(k+'.json?r41').then(res=>res.json()).then(rows=>{
   rows=rows.filter(([X,Y,z,w,d,h,t,color])=>{
    const x=.997564*X-.069756*Y,y=.069756*X+.997564*Y
    if(k==='corridor'&&color==='bc8872')return false
    return true
   })
+  if(k!=='town')for(const q of rows)if(outside(q[0],q[1])){q[0]+=SHIFT[0];q[1]+=SHIFT[1];q[2]-=.31}   // the covered approach belongs to the town
+   else{const u=.997564*q[0]-.069756*q[1],v=.069756*q[0]+.997564*q[1];if(u>150&&inCourt(v)){const n=out(u);if(q[3]>3&&u<178)q[3]*=1.464;q[0]=.997564*n+.069756*v;q[1]=.997564*v-.069756*n}}
+  if(k!=='town')rows=rows.filter(([X,Y])=>!(X>205&&X<245&&Y>-16&&Y<4))
+  if(k==='plants')rows=rows.filter(([X,Y])=>{const u=.997564*X-.069756*Y,v=.069756*X+.997564*Y;return !(u>205&&u<250&&Math.abs(v)<8)})   // the way from the gate across the approach is open
   let source=[]
   if(k==='town'){rows=rows.filter(clearOf);for(const q of rows)if(q[7]==='e8b15a')q[7]='dbb99f';rows.push(...built.rows);source=rows.map(q=>q[7]);finishRoads(rows)}
   const geo=k==='crowns'?new T.CylinderGeometry(.5,.5,1,12):k==='plants'?foliage():new T.BoxGeometry()
@@ -216,7 +224,8 @@ if([1095,1301,1159,1160,1365,1366,1249,1455,1516,1518,1520,1522,1224,1430,1226,1
 if(id===1245||id===1451||id>=1250&&id<=1253||id>=1456&&id<=1459)return
 if(id>=1537&&id<=1583&&id!==1560)return
 if(id>=30&&id<=38||id>=3383&&id<=3387||id>=3552&&id<=3556||id>=3543&&id<=3550||id>=3712&&id<=3719)return
-if([39,40,41,42,43,1295,1501,7742,7743,7744,8082,8083,8084,8422,8423,8424].includes(id)||[1088,1089].includes(id)||id>=4245&&id<=4313||id>=4322&&id<=4390||id>=1647&&id<=1710&&(id-1647)%7===0)return
+if(id>=2475&&id<=2493||id>=2495&&id<=2498)return   // R29: invented houses, curved path and yard slabs that buried the real roads
+if([1533,1534,39,40,41,42,43,1295,1501,7742,7743,7744,8082,8083,8084,8422,8423,8424].includes(id)||[1088,1089].includes(id)||id>=4245&&id<=4313||id>=4322&&id<=4390||id>=1647&&id<=1710&&(id-1647)%7===0)return
 if(['stone1298','stone1092'].includes(m.name))return
 let col=m.material.name;if(id>=1584&&id<=1643)col=id>1600||id===1585?'creamEdge':'creamDrum';
 if(id>=3720&&id<=6582&&['gold','brass','silver','ivory'].includes(col))col='inner'+col
@@ -239,6 +248,7 @@ if(lawn||stonePalette[col]){
  material.userData.weather=lawn?'grass':'stone'
 }}}
 let geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();geo.applyMatrix4(m.matrixWorld);let lift=0
+if(id===0){const a=geo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=-a.getZ(i),u=Math.max(-21.4,Math.min(132,.997564*x-.069756*y)),v=Math.max(-56.5,Math.min(56.5,.069756*x+.997564*y));a.setX(i,.997564*u+.069756*v);a.setZ(i,.069756*u-.997564*v)}}   // the yard ends at the temple wall
 // R25: the old yard shells where Yashoda Vihar stands are replaced by its measured block in town.json.
 geo.computeBoundingBox();{const b=geo.boundingBox,X=(b.min.x+b.max.x)/2,Y=-(b.min.z+b.max.z)/2;if(inYashoda(X,Y)){geo.dispose();return}}
 if(id>=1535&&id<=1643)lift=1.5
@@ -258,14 +268,14 @@ if(id>=6583&&id<=7776)taper(geo,0,0,0,12.2,34.9,.68)
 else if(id>=7777&&id<=8116)taper(geo,0,5.2,-12,12.2,22.2,.72)
 else if(id>=8117&&id<=8456)taper(geo,0,5.2,12,12.2,22.2,.72)
 if(lift)geo.translate(0,lift,0);
-(groups[col]??=[]).push(geo.attributes.position.array);if(geo.attributes.uv)(uvs[col]??=[]).push(geo.attributes.uv.array)})
+for(const part of corrected(T,geo,id)){(groups[col]??=[]).push(part.attributes.position.array);if(part.attributes.uv)(uvs[col]??=[]).push(part.attributes.uv.array)}})
 for(let col in groups){let ar=groups[col],v=new Float32Array(ar.reduce((n,a)=>n+a.length,0)),k=0;for(let a of ar){v.set(a,k);k+=a.length}let geo=new T.BufferGeometry;geo.setAttribute('position',new T.BufferAttribute(v,3));if(uvs[col]){
 const uv=new Float32Array(v.length/3*2);let start=0
 for(const a of uvs[col]){uv.set(a,start);start+=a.length}
 geo.setAttribute('uv',new T.BufferAttribute(uv,2));delete uvs[col]
 if(col!=='murti'&&!mats[col].normalMap){mats[col].bumpMap=mats[col].map;mats[col].bumpScale=0.04}
 }
-geo.computeVertexNormals();const part=new T.Mesh(geo,mats[col]);part.castShadow=part.receiveShadow=col!=='murti';if(col==="entryGate")gate=part;if(col!=="murti")fest.wash(part.material);{const w=part.material.userData.weather||(/^(leaf|juniper|olive)$/.test(col)?'leaf':col==='marble'?'marble':/^(paving|walk|court|apron|vip)$/.test(col)?'concrete':'');if(w)weathered(T,part.material,w);if(col==='marble'){part.material.color.setHex(0xf3efe6);part.material.map=part.material.bumpMap=part.material.normalMap=null}}s.add(part)}
+geo.computeVertexNormals();const part=new T.Mesh(geo,mats[col]);part.castShadow=part.receiveShadow=col!=='murti';if(col==="entryGate")gate=part;if(col!=="murti")fest.wash(part.material);{const w=part.material.userData.weather||(/^(leaf|juniper|olive)$/.test(col)?'leaf':col==='marble'?'marble':/^(paving|walk|court|apron)$/.test(col)?'concrete':col==='vip'?'paver':'');if(w)weathered(T,part.material,w);if(col==='marble'){part.material.color.setHex(0xf3efe6);part.material.map=part.material.bumpMap=part.material.normalMap=null}}s.add(part)}
 for(let key in groups)delete groups[key];byId("load").hidden=true;byId("map").disabled=byId("walk").disabled=false;shade();note.textContent='Drag to orbit · Pinch to zoom · Two fingers to pan';view(current)
 },undefined,window.fallback)
 

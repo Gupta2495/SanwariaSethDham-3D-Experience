@@ -1,3 +1,4 @@
+import {approachLine} from './paths.js?r41'
 export function festival(T,s){
  const power={value:0}
  // World-space washes keep the repeating arcade and path lights to one shader pass.
@@ -19,6 +20,7 @@ export function festival(T,s){
    if(festival>0.5){
     float u=sitePos.x, v=abs(sitePos.y), z=sitePos.z;
     vec3 amber=vec3(1.,.51,.13);
+    u=u>191.?u-13.:u>150.?150.+(u-150.)*.6829:u;
     float edge=min(abs(v-51.),min(abs(u+17.),abs(u-126.)));
     float arcade=(1.-smoothstep(2.,9.,edge))*step(-24.,u)*step(u,132.)*step(v,57.);
     float path=step(58.,u)*step(u,199.)*(1.-smoothstep(5.,12.,v));
@@ -35,8 +37,6 @@ export function festival(T,s){
     glow+=shrine*(.51+beam*1.36)*mix(hues,amber,inside)*smoothstep(1.6,3.4,z);
     float chapel=1.-smoothstep(2.7,6.6,length(vec2(u-57.,v-18.)));
     glow+=chapel*amber*(.42+.69*beam)*smoothstep(1.4,3.3,z);
-    float road=abs(length(vec2((u-102.)/105.,(sitePos.y-5.)/147.))-1.);
-    if(u>100.&&sitePos.y>5.)glow+=amber*(1.-smoothstep(.06,.14,road))*(.39+.28*sin((u-sitePos.y)*.64));
     outgoingLight+=diffuseColor.rgb*glow;
    }
    #include <opaque_fragment>`)
@@ -53,8 +53,8 @@ export function festival(T,s){
   for(const x of [55,59])for(const y of [16,20])dots.push([x,y*i,4.2])
   for(let x=-17;x<127;x+=6)dots.push([x,48*i,4.07])
   for(let x=68;x<121;x+=4)dots.push([x,5*i,3.1])
-  for(let x=134;x<183;x+=4)dots.push([x,7*i,4.12])
-  for(let j=3;j<=31;j++){let t=j*Math.PI/64;dots.push([102+(105+6*i)*Math.cos(t),5+(147+6*i)*Math.sin(t),6.38])}
+  for(let x=134;x<196;x+=4)dots.push([x,7*i,4.12])
+  for(let j=17;j<approachLine.length;j++)dots.push([approachLine[j][0]+3.6*i,approachLine[j][1],6.1])
  }
  let bulbs=new T.InstancedMesh(new T.SphereGeometry(.112,8,6),new T.MeshBasicMaterial({color:0xffebad}),dots.length)
  dots.forEach(([x,y,z],i)=>bulbs.setMatrixAt(i,new T.Matrix4().makeTranslation(.99756*x+.06976*y,z,.06976*x-.99756*y)))

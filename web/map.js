@@ -83,7 +83,7 @@ export function setupMap({ views, stroll, goView, button, ready=()=>true }) {
   const starts = Array.isArray(stroll.names) ? stroll.start : stroll.names
   for (const [name, [x, y]] of Object.entries(starts ?? {})) places.push({ name, x, y, type: 'Walk start' })
   for (const place of places) place.area = areaFor(place)
-  let active = 'grounds', selected, roads = []
+  let active = 'grounds', selected, roads = [], lanes = []
 
   function choose(place, source) {
     selected = place
@@ -112,21 +112,26 @@ export function setupMap({ views, stroll, goView, button, ready=()=>true }) {
     const rect = (x, y, width, height, fill, rx = 0) => add('rect', { x, y: -y-height, width, height, fill, rx })
     const path = (d, stroke, width) => add('path', { d, stroke, 'stroke-width': width, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
     if (active === 'township') {
+      for (const [width, p] of lanes) {
+        const d = []
+        for (let i = 0; i < p.length; i += 2) d.push((i ? 'L' : 'M') + (.997564 * p[i] - .069756 * p[i+1]).toFixed(1) + ' ' + (-.069756 * p[i] - .997564 * p[i+1]).toFixed(1))
+        path(d.join(''), '#cfc6b4', width)
+      }
       for (const [townX, townY, , width, depth, , angle, color] of roads) {
         const x = .997564 * townX - .069756 * townY
         const y = .069756 * townX + .997564 * townY
         if (x+width < bounds[0] || x-width > bounds[0]+bounds[2] || -y+width < bounds[1] || -y-width > bounds[1]+bounds[3]) continue
         add('rect', { x: -width/2, y: -depth/2, width, height: depth, fill: '#' + color, transform: `translate(${x} ${-y}) rotate(${-angle * 180 / Math.PI - 4})` })
       }
-      rect(-20, -55, 217, 110, '#ddcfaf', 4)
-      path('M213 40L201 0 121 0 28 0M80 -48L80 -143 80 -170', '#fbf3e0', 6)
+      rect(-20, -55, 232, 110, '#ddcfaf', 4)
+      path('M217 40L217 0 121 0 28 0M80 -48L80 -143 80 -170', '#fbf3e0', 6)
       rect(-10, -13, 69, 26, '#bea88b', 3)
     } else if (active === 'grounds') {
-      rect(-20, -56, 217, 112, '#ded0b1', 4)
+      rect(-20, -56, 232, 112, '#ded0b1', 4)
       for (const y of [-44, 13]) rect(21, y, 100, 31, '#c9d4ac', 3)
-      rect(150, 14, 29, 28, '#cab99e', 2)
-      rect(150, -42, 29, 28, '#cab99e', 2)
-      path('M217 0H-13M-13 -49H121V49H-13V-49M81 -49V-79M198 -2L204 -76', '#fff2dc', 6)
+      rect(150, 14, 41, 28, '#cab99e', 2)
+      rect(150, -42, 41, 28, '#cab99e', 2)
+      path('M217 0H-13M-13 -49H121V49H-13V-49M81 -49V-79M216 -2L217 42', '#fff2dc', 6)
       add('circle', { cx: 130, cy: 0, r: 17, fill: '#f5e6cd' })
       rect(-10, -13, 32, 26, '#bea88b', 3)
       rect(22, -8, 38, 16, '#bea88b', 2)
@@ -224,7 +229,8 @@ export function setupMap({ views, stroll, goView, button, ready=()=>true }) {
     render()
     dialog.showModal()
   })
-  fetch(new URL('./town.json?r40', import.meta.url))
+  fetch(new URL('./roads.json?r41', import.meta.url)).then(response => response.ok ? response.json() : { l: [] }).then(data => { lanes = data.l; if (dialog.open && active === 'township') render() }).catch(() => {})
+  fetch(new URL('./town.json?r41', import.meta.url))
     .then(response => response.ok ? response.json() : [])
     .then(data => {
       roads = data.filter(([, , z, width, depth, height, , color]) =>

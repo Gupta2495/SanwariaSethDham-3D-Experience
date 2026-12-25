@@ -1,3 +1,4 @@
+import {out} from './measure.js?r41'
 // Local-space broad phase shared by visitor movement and traffic.
 const size=12,clearance=.22,cells=new Map()
 const cell=(x,y)=>`${x}/${y}`
@@ -56,7 +57,7 @@ for(const sign of [-1,1]){
  registerBox(-19.55,sign*51.94,.26,2.02)
 }
 for(const side of [-1,1]){
- for(const x of [146,150,154,158,162,166,170,174,178,181])for(const y of [2.55,7.48])registerBox(x,side*y,.94,.94)
+ for(const x of [146,150,154,158,162,166,170,174,178,181])for(const y of [2.55,7.48])registerBox(out(x),side*y,.94,.94)
  for(const angle of [45,65,85]){
   const a=angle*Math.PI/180
   registerBox(132+14.6*Math.cos(a),side*14.6*Math.sin(a),.92,.92)
@@ -99,16 +100,16 @@ registerBox(-8.32,0,3.23,20.1)
 registerBox(-3.03,0,1.34,10)
 registerBox(-1.08,0,1.7,6.6)
 registerBox(5.75,0,.95,3.95)
-registerBox(216.7,-16,.2,8)
+registerBox(216.7,-42,.2,8)
 for(const side of [-1,1]){
  registerBox(1.4,side*4.15,10.2,1.7)
  registerBox(-1.715,side*8.93,16.43,2.26)
  registerBox(9.2,side*8,5.4,.4)
  for(const y of [5.13,7.67])registerBox(6.6,side*y,.42,.3)
  for(const j of [1,2,4,5]){const a=side*j*Math.PI/6;registerBox(15.5+5.457*Math.cos(a),5.457*Math.sin(a),1.8,.08,a+Math.PI/2)}
- registerBox(188,side*18.95,10,17.5)
- registerBox(188,side*23,13,12)
- for(const y of [5,10.94])registerBox(198.96,side*y,3.36,.07)
+ registerBox(out(188),side*18.95,10,17.5)
+ registerBox(out(188),side*23,13,12)
+ for(const y of [5,10.94])registerBox(out(198.96),side*y,3.36,.07)
 }
 registerBox(1,-26,8,10)
 registerBox(46,11.5,10,6)
