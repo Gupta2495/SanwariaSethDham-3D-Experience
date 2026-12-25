@@ -2,6 +2,17 @@
 
 Compact state for a new Claude Code or Codex session. Update it whenever something here changes.
 
+## R30 (25 Dec 2026)
+
+- `web/measure.js` corrects the loaded model: the temple's upper storey gets its real height, and the gate moves 13 m out. Positions in `paths.js` and `collision.js` stay in modelled coordinates and are converted there (`out`, `back`).
+
+## R29 (25 Dec 2026)
+
+- Corrections from the owner's section-by-section review (8 sections), plus the temple's position and new roads. The owner asked for it to be published directly after self review.
+- The temple stays the scene origin. The town moves by `SHIFT` = (3, -11.5) m (`web/roads.js`, `artwork/model/town28.py`), so the temple now stands where the satellite view shows it.
+- Roads are `web/roads.json`, drawn by `web/roads.js`; generator `artwork/model/roads29.py` (runs inside `town28.py`). Do not add road boxes to `town.json`.
+- Details and what is estimated: the R29 section in `model-history.md`.
+
 ## R28 (25 Dec 2026)
 
 - Branch `r28-real-materials`, on top of R27. The owner approved publishing it in chat on 25 Dec 2026.
