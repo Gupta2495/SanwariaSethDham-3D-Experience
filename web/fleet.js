@@ -1,5 +1,6 @@
-import {accessible,elevation} from './paths.js?r40'
-import {freeStep} from './collision.js?r40'
+import {onRoad} from './roads.js?r41'
+import {accessible,elevation} from './paths.js?r41'
+import {freeStep} from './collision.js?r41'
 
 export function fleet(T,s){
  const root=new T.Group(),materials=new Map()
@@ -57,9 +58,9 @@ export function fleet(T,s){
   root.add(model)
   position(record,x,y,h,elevation(x,y))
  }
- add(parkScooters,scooter(0x24bfb5),213,-14,0,.37,.24)
- add(parkScooters,scooter(0xe7942b),213,-16,0,.37,.24)
- add(parkScooters,scooter(0xc74761),213,-18,0,.37,.24)
+ add(parkScooters,scooter(0x24bfb5),213,-40,0,.37,.24)
+ add(parkScooters,scooter(0xe7942b),213,-42,0,.37,.24)
+ add(parkScooters,scooter(0xc74761),213,-44,0,.37,.24)
  let mounted
  function blocked(x,y,padding=.17,ignore=mounted){
   return parkScooters.some(record=>{
@@ -68,23 +69,15 @@ export function fleet(T,s){
    return Math.abs(dx*q+dy*c)<record.w+padding&&Math.abs(dx*c-dy*q)<record.d+padding
   })
  }
- // Use the original road slabs in map coordinates, including the parking connection and prasad frontage.
- let roads=[]
- fetch('town.json?r40').then(response=>response.json()).then(rows=>{
-  roads=rows.filter(([, ,z,w,d,h,,color])=>z<.15&&h<=.28&&w>=3&&d>=3&&
-   ['bcb6ac','c1b9af','b8b5a9'].includes(color))
- }).catch(()=>{})
+ // Use the carriageways of roads.js in map coordinates, including the parking connection and prasad frontage.
  function exterior(x,y){
-  if(x<=201.2&&x>180&&Math.abs(y)<11)return false
-  if(x>201.2&&x<223&&Math.abs(y)<9.8)return true
-  if((x>=199&&y>=-53||y>=57&&Math.abs(x)<202)&&accessible(x,y))return true
-  if(x>-21&&x<199&&Math.abs(y)<57)return false
+  if(x<=214&&x>191&&Math.abs(y)<11)return false
+  if(x>214&&x<240&&Math.abs(y)<9.8)return true
+  if((x>=212&&y>=-60||y>=57&&Math.abs(x)<202)&&accessible(x,y))return true
+  if(x>-21&&x<212&&Math.abs(y)<57&&!(x>198&&y<-34))return false
   if(x< -315||x>256||y< -65||y>460)return false
   const X=.997564*x+.069756*y,Y=.997564*y-.069756*x
-  return roads.some(([px,py,,w,d,,h])=>{
-   const dx=X-px,dy=Y-py,c=Math.cos(h),q=Math.sin(h)
-   return Math.abs(dx*c+dy*q)<w/2-.24&&Math.abs(dy*c-dx*q)<d/2-.24
-  })
+  return onRoad(X,Y)
  }
  function allowed(x,y){
   return exterior(x,y)&&freeStep(x,y)&&!blocked(x,y,.34)

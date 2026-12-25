@@ -66,6 +66,15 @@ vec3 concrete(vec3 base,vec2 p,float across,float halfW,float road,float seed){
  }else c=mix(c,vec3(.56,.47,.35),.3*smoothstep(.55,.9,far.g));
  return mix(c,c*.42,joint);
 }
+vec3 pavers(vec3 base,vec2 p,float grass){
+ vec4 near=texture2D(grit,p/1.9),mid=texture2D(grit,p/15.),far=texture2D(grit,p/67.);
+ vec2 s=vec2(.42,.21),q=p/s;q.x+=.5*step(1.,mod(q.y,2.));vec2 id=floor(q),f=abs(fract(q)-.5);
+ float fade=1.-smoothstep(.12,.6,max(fwidth(q.x),fwidth(q.y)));
+ vec3 c=base*(.84+.18*mid.g+.18*far.g)*(.92+.16*near.r)*mix(1.,.88+.24*hash1(id),fade);
+ float gap=max(smoothstep(.43,.49,f.x),smoothstep(.36,.47,f.y))*fade;c=mix(c,c*.58,gap);
+ float tuft=grass*smoothstep(.36,.62,.6*mid.g+.4*texture2D(grit,p/5.).g);
+ return mix(c,vec3(.24,.32,.11)*(.7+.6*near.r),tuft*max(gap,.62*smoothstep(.45,.75,near.g+mid.r*.35)));
+}
 vec3 plaster(vec3 base,vec3 l,vec3 d,vec3 n,float seed){
  float s=abs(n.x)>.5?l.z:l.x,z=l.y+d.y*.5;vec2 p=abs(n.y)>.5?l.xz:vec2(s,z);
  vec4 a=texture2D(grit,p/5.1+seed),b=texture2D(grit,vec2(p.x/3.3+seed,p.y/27.));
@@ -105,9 +114,10 @@ vec3 facade(vec3 c,vec3 l,vec3 d,vec3 n,float seed,float shop,float raised){
 }\n`
 const FMAIN=`#include <color_fragment>
  {float kind=vSkin.x;vec3 c=diffuseColor.rgb;vec3 nn=vNl;
-  if((kind>.5&&kind<1.5||kind>5.5)&&nn.y>.5)c=concrete(c,vAlong,vLoc.z,vDim.z*.5,kind<1.5?1.:0.,vSkin.y);
+  if((kind>.5&&kind<1.5||kind>5.5&&kind<6.5)&&nn.y>.5)c=concrete(c,vAlong,vLoc.z,vDim.z*.5,kind<1.5?1.:0.,vSkin.y);
+  else if(kind>6.5&&nn.y>.5)c=pavers(c,vAlong,kind>7.5?1.:0.);
   else if(kind>3.5&&kind<4.5){float r=.5+.5*sin(vLoc.z*5.2);float fade=1.-smoothstep(.25,1.1,fwidth(vLoc.z)*5.2);vec4 a=texture2D(grit,vAlong/47.),b=texture2D(grit,vAlong/6.);c*=.8+.42*a.g;c*=.93+.14*b.r-.13*r*fade;}
-  else if(kind>1.5){c=plaster(c,vLoc,vDim,nn,vSkin.y);if((kind<2.5||kind>4.5)&&abs(nn.y)<.5)c=facade(c,vLoc,vDim,nn,vSkin.y,kind>4.5?1.:0.,vSkin.z);}
+  else if(kind>1.5){c=plaster(c,vLoc,vDim,nn,vSkin.y);if((kind<2.5||kind>4.5&&kind<5.5)&&abs(nn.y)<.5)c=facade(c,vLoc,vDim,nn,vSkin.y,kind>4.5?1.:0.,vSkin.z);}
   diffuseColor.rgb=c;}`
 const chain=(T,mat,key,edit)=>{
  const before=mat.onBeforeCompile;mat.onBeforeCompile=(sh,r)=>{before?.call(mat,sh,r);sh.uniforms.grit={value:build(T)};edit(sh)}
@@ -125,6 +135,14 @@ export function skinned(T,mesh,kinds,raised=()=>false){
    #include <opaque_fragment>`)
  })
 }
+// Continuous carriageways: attribute way = metres along, metres across, half width.
+export function roadway(T,mat){
+ chain(T,mat,'road29',sh=>{
+  sh.vertexShader=VERT.replace('attribute vec4 skin;','attribute vec3 way;')+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vSkin=vec4(1.,0.,0.,0.);vDim=vec3(1.,1.,way.z*2.);vNl=vec3(0.,1.,0.);vLoc=vec3(0.,0.,way.y);vAlong=way.xy;`)
+  sh.fragmentShader=FRAG+sh.fragmentShader.replace('#include <color_fragment>',FMAIN)
+ })
+}
 // Plain meshes: 'concrete' paving, 'soil' for the ground plane, 'leaf' for foliage. World coordinates.
 export function weathered(T,mat,type,instanced=false){
  chain(T,mat,'weather-'+type+instanced,sh=>{
@@ -135,9 +153,13 @@ export function weathered(T,mat,type,instanced=false){
     float jw=.02,fx=fwidth(p.x)+.0005;vec2 e=abs(fract(p/3.6+.5)-.5)*3.6;float j=1.-smoothstep(max(jw,fx)*.5,max(jw,fx)*1.1,min(e.x,e.y));
     c*=(.84+.17*b.g+.17*f.g)*(.91+.18*a.r)*(.95+.1*fract(sin(dot(id,vec2(127.1,311.7)))*43758.5));
     c*=1.-.1*smoothstep(.72,.93,texture2D(grit,p/7.7).g);c*=1.-.26*texture2D(grit,p/9.).b;c=mix(c,c*.5,j*min(1.,jw/fx+.12));`,
+   paver:`vec4 a=texture2D(grit,p/1.9),b=texture2D(grit,p/15.),f=texture2D(grit,p/67.);vec2 q=p/vec2(.42,.21);q.x+=.5*step(1.,mod(q.y,2.));vec2 id=floor(q),e=abs(fract(q)-.5);
+    float fade=1.-smoothstep(.12,.6,max(fwidth(q.x),fwidth(q.y)));c*=(.84+.18*b.g+.18*f.g)*(.92+.16*a.r)*mix(1.,.86+.28*fract(sin(dot(id,vec2(127.1,311.7)))*43758.5),fade);
+    c=mix(c,c*.58,max(smoothstep(.43,.49,e.x),smoothstep(.36,.47,e.y))*fade);`,
    soil:`vec4 a=texture2D(grit,p/3.7),b=texture2D(grit,p/31.),f=texture2D(grit,p/263.);
     c*=(.8+.24*b.g+.2*f.g)*(.9+.2*a.r);float g=smoothstep(.56,.8,b.g*.55+f.g*.5);c=mix(c,vec3(.33,.36,.17)*(.75+.5*a.r),g*.55);
     c=mix(c,c*.8,.6*smoothstep(.7,.9,texture2D(grit,p/11.+.4).g));/*LAND*/`,
+   dust:`vec4 a=texture2D(grit,p/3.7),b=texture2D(grit,p/31.),f=texture2D(grit,p/9.);c*=(.82+.3*b.g)*(.86+.28*a.r);c=mix(c,vec3(.3,.33,.15)*(.75+.5*a.r),.6*smoothstep(.72,.9,f.g*.6+b.g*.4));`,
    stone:`float up=wPos28.y,s=p.x*.8+p.y*.6;float flatness=abs(normalize(cross(dFdx(wPos28),dFdy(wPos28))).y);if(flatness>.55){up=p.y;s=p.x;}vec4 a=texture2D(grit,vec2(s,up)/2.1),b=texture2D(grit,vec2(s/2.7,up/19.)),f=texture2D(grit,vec2(s,up)/23.);
     c*=(.86+.26*f.g)*(.92+.16*a.r);c*=1.-.24*smoothstep(.55,.95,b.g);
     float cs=abs(fract(up/.42)-.5);c*=1.-.15*smoothstep(.45,.5,cs)*(1.-smoothstep(.04,.2,fwidth(up)))*(1.-smoothstep(.25,.45,flatness));

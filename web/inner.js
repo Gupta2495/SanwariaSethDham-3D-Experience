@@ -1,7 +1,8 @@
 // inner.js - R28: the parikrama inside the main temple, the silver front of the Garbhagriha, the gold mandap arches,
 // and the shikhar's attached spires and crown. Temple-local metres: x along the axis, y across, z up.
 // The corridor's width and finish are estimated; no photograph of it was found.
-import {weathered} from './surfaces.js?r40'
+import {weathered} from './surfaces.js?r41'
+import {STOREY} from './measure.js?r41'
 let carveMaps
 // Original repeating relief: lotus roundels between scroll bands. White on grey, tinted by each material.
 function carved(T){
@@ -50,7 +51,7 @@ export function interior(T,scene,fest){
  const silver=carvedMaterial(T,0xe9edf3,{rough:.36,metal:.3}),gold=carvedMaterial(T,0xffc648,{rough:.34,metal:.22,emissive:0x2a1a02}),pink=carvedMaterial(T,0xe2bda5,{rough:.86,metal:0})
  // A little self-light stands in for corridor lamps, so no extra light is computed for every pixel.
  for(const [m,e] of [[stone,0x33241a],[marble,0x3a342b],[mats.pale,0x3b2c20],[mats.dark,0x2b1d14],[pink,0x33241a]])m.emissive.setHex(e)
- const base=2.2,top=12.7,C=P.ceiling
+ const base=2.2,top=12.7+STOREY.wings,C=P.ceiling
  // Hollow the block that used to be solid: outer wall, rear wall, sanctum wall, and the mass above the corridor.
  for(const k of [-1,1]){
   box('stone',(-9.93+6.5)/2,k*(P.outer+10.06)/2,base,16.43,10.06-P.outer,top-base)
@@ -140,9 +141,12 @@ export function spires(T,scene,fest){
    for(const u of [-1,1])for(const v of [-1,1])box('b',x+u*r*.83,y+v*r*.83,z+s*.1,.42*r,.42*r,s*.62)}
   const t=half*.4;amalaka(x,y,z0+h,t*1.25,t*.7);kalash(x,y,z0+h+t*.7,t*.52)
  }
- for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){spire(6*u,6*v,12.5,13.2,2.55);spire(7.9*u,7.9*v,12.5,8,1.85)}
- for(const u of [-1,1])for(const v of [-1,1]){spire(6.2*u,6.2*v,12.5,8.6,1.7);spire(8*u,3.5*v,12.5,4.6,1.05);spire(3.5*u,8*v,12.5,4.6,1.05)}
+ for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){spire(6*u,6*v,12.5,13.2,2.55);spire(7.9*u,7.9*v,15.7,8,1.85)}
+ for(const u of [-1,1])for(const v of [-1,1]){spire(6.2*u,6.2*v,14.5,8.6,1.7);spire(8*u,3.5*v,16.2,4.6,1.05);spire(3.5*u,8*v,16.2,4.6,1.05)}
  amalaka(0,0,34.35,3.5,1.1);kalash(0,0,35.3,1.42)
- for(const k of [-1,1]){for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]])spire(5.2+2.5*u,k*12+2.5*v,12.5,4.7,.95);amalaka(5.2,k*12,21.9,1.5,.5);kalash(5.2,k*12,22.35,.62)}
+ for(const k of [-1,1]){for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]])spire(5.2+2.5*u,k*12+2.5*v,15.7,4.7,.95);amalaka(5.2,k*12,25.1,1.5,.5);kalash(5.2,k*12,25.55,.62)}
+ // Where the high roof of the wings meets the lower front mandap.
+ const e=STOREY.split-.3,H=11.6+STOREY.front,T1=11.6+STOREY.wings
+ box('a',e,0,H-.6,.6,19.2,T1-H+.6);for(const [z,d,h] of [[H+.7,.9,.2],[T1-1.1,.85,.22],[T1-.55,1.05,.18],[T1-.2,1.2,.22]])box('b',e,0,z,d,19.4,h)
  flush(mats)
 }

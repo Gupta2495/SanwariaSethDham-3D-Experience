@@ -1,5 +1,5 @@
-import {carvedMaterial} from './inner.js?r40'
-import {weathered} from './surfaces.js?r40'
+import {carvedMaterial} from './inner.js?r41'
+import {weathered} from './surfaces.js?r41'
 // toran.js - carved pink-sandstone double-arch Toran Dwar (plain ES module).
 // Local frame: X runs across the road, Y is up, Z is the gate depth (centred on 0).
 

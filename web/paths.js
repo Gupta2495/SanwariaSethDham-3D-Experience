@@ -1,30 +1,29 @@
-import {weathered} from './surfaces.js?r40'
-import {collisionRevision,unblocked} from "./collision.js?r40"
+import {weathered} from './surfaces.js?r41'
+import {out,back,inCourt} from './measure.js?r41'
+import {collisionRevision,unblocked} from "./collision.js?r41"
 
 // Temple-local coordinates in metres. One surface definition for the visitor and model.
 const mix=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)))
-const stand=(x,y)=>x>=199&&x<=216.6&&y>=-20&&y<=-12  // R23: moved 13 m west, clear of the real covered corridor
+const stand=(x,y)=>x>=199&&x<=216.6&&y>=-46&&y<=-38  // R30: beside the forecourt, south of the gate
 // R23: covered approach centreline (temple-local metres), shared with artwork/model/approach.py.
-export const approachLine=[[236.9,-111.7],[236.3,-104.8],[235.6,-97.8],[235.0,-90.8],[234.4,-83.6],[233.9,-75.9],[233.3,-67.9],[232.7,-59.9],[232.2,-51.9],[231.6,-44.0],[231.0,-36.0],[230.3,-28.0],[229.7,-20.0],[229.0,-12.1],[228.2,-4.0],[227.3,4.2],[226.2,12.5],[225.1,20.5],[224.2,28.2],[223.3,35.5],[222.6,42.3],[221.9,48.9],[221.3,55.6],[220.7,62.2],[220.1,68.9],[219.0,75.5],[216.8,82.0],[214.1,88.5],[211.1,95.0],[207.2,101.4],[202.8,107.7],[198.5,113.9],[194.1,119.5],[189.8,124.9],[184.6,130.3],[178.0,135.7],[170.7,140.6],[163.7,144.0],[156.8,146.8],[150.0,149.3],[143.1,151.1],[136.4,152.5],[129.5,154.0],[122.4,155.7],[115.5,157.5],[109.1,159.5],[103.0,161.6]]
-function southApproach(x,y){
+export const approachLine=[[240.7,-123.0],[240.1,-116.1],[239.4,-109.1],[238.8,-102.1],[238.2,-94.9],[237.7,-87.2],[237.1,-79.2],[236.5,-71.2],[236.0,-63.2],[235.4,-55.3],[234.8,-47.3],[234.1,-39.3],[233.5,-31.3],[232.8,-23.4],[232.0,-15.3],[231.1,-7.1],[230.0,1.2],[228.9,9.2],[228.0,16.9],[227.1,24.2],[226.4,31.0],[225.7,37.6],[225.1,44.3],[224.5,50.9],[223.9,57.6],[222.8,64.2],[220.6,70.7],[217.9,77.2],[214.9,83.7],[211.0,90.1],[206.6,96.4],[202.3,102.6],[197.9,108.2],[193.6,113.6],[188.4,119.0],[181.8,124.4],[174.5,129.3],[167.5,132.7],[160.6,135.5],[153.8,138.0],[146.9,139.8],[140.2,141.2],[133.3,142.7],[126.2,144.4],[119.3,146.2],[112.9,148.2],[106.8,150.3]]
+function southApproach(x,y,inner=-1,outer=12.2){
  for(let i=0;i<approachLine.length-1;i++){
   const [ax,ay]=approachLine[i],[bx,by]=approachLine[i+1],dx=bx-ax,dy=by-ay
   const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
-  if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<12.2)return true
+  const d=Math.hypot(x-ax-t*dx,y-ay-t*dy);if(d>inner&&d<outer)return true
  }
  return false
 }
 export function elevation(x,y){
  const a=Math.abs(y)
  if(stand(x,y))return .37
- if(southApproach(x,y))return .37
+ if(x>150&&inCourt(y)){if(x>=218)return .08;x=back(x)}   // the rest is in modelled positions
  if(x>=-11.6&&x<=-9&&a<=13.36)return 2.22
  if(x>=197&&x<=201&&a<11)return 1.75-.139*Math.min(10,Math.floor((x-197)/.36))
  if(x>=179&&x<197&&a<11)return 1.75
  if(x>=194&&x<=197&&a>=11&&a<30)return 1.75-.695*(mix(a,11,19.34)+mix(a,21.14,29.48))
  if(x>=-18&&x<=-14&&a<52)return 1.77
- if(y>136&&y<=164&&x>=68&&x<=109)return .37
- if(x>=77&&x<=85&&y>=71&&y<=143)return .365
  if(x>=6&&x<=15&&y>=56&&y<=60)return 1.75-.167*Math.floor((y-56)/.4)
  if(x>=-9.8&&x<=57&&a<=(x<23?13.36:7.5))return (Math.abs(x-15.5)<6.2||Math.abs(x-41)<6.2)&&a<6.25?2.29:2.22
  if(x>=57&&x<59&&a<=5.5)return 2.22-.1175*Math.floor((x-57)/.5)
@@ -34,8 +33,8 @@ export function elevation(x,y){
   if(x<=132||a<=7.2||Math.hypot(x-130,y)<=17)return 1.75
  }
  if(x>=-18&&x<=-14&&a<52)return 1.77
- if(y>136&&y<=164&&x>75||x>=197&&x<218)return .37
- return y>164?.15:.08
+ if(x>=197&&x<218&&a<24)return .37
+ return y>153?.15:.08
 }
 export function passages(T,s,fest){
  const root=new T.Group();root.rotation.y=-Math.PI/45;s.add(root)
@@ -43,6 +42,7 @@ export function passages(T,s,fest){
  const mats={}
  function slab(x,y,z,w,d,h,col=0xe4c1a4,angle=0){
   if(!mats[col]){fest.wash(mats[col]=new T.MeshStandardMaterial({color:col,roughness:.78}));if([0xb8b5a9,0xc5bfb4,0x687379].includes(col))weathered(T,mats[col],'concrete');else if([0xf4e4cc].includes(col))weathered(T,mats[col],'marble');else if([0xb37458,0xe4c1a4].includes(col))weathered(T,mats[col],'stone')}
+  if(x+w/2>150&&x<199){const a=out(x-w/2),b=out(x+w/2);if(w>4)w=b-a;x=(a+b)/2}
   let m=new T.Mesh(new T.BoxGeometry(w,h,d),mats[col]);m.position.set(x,z-h/2,-y);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;root.add(m);return m
  }
  const cream=0xf4e4cc,rose=0xb37458,gold=0xc69076
@@ -50,11 +50,11 @@ export function passages(T,s,fest){
  slab(7.68,0,2.225,3.21,6.6,.055,cream)
  for(const side of [-1,1])slab(7.68,side*1.81,2.23,3.21,.07,.012,gold)
  // Three open-front stalls. Keep the through lane and approach clear.
- slab(209.9,-16,.37,13.8,8,.4,0x687379)
- slab(216.7,-16,.55,.2,8,.2,cream)
- for(const y of [-19,-17,-15,-13])slab(213,y,.38,4,.09,.02,0xffebad)
- slab(215,-16,.38,.09,6,.02,0xffebad)
- for(const y of [-14,-18])slab(216.7,y,2.65,.12,.12,2.2,0x254447)
+ slab(209.9,-42,.37,13.8,8,.4,0x687379)
+ slab(216.7,-42,.55,.2,8,.2,cream)
+ for(const y of [-45,-43,-41,-39])slab(213,y,.38,4,.09,.02,0xffebad)
+ slab(215,-42,.38,.09,6,.02,0xffebad)
+ for(const y of [-40,-44])slab(216.7,y,2.65,.12,.12,2.2,0x254447)
  const board=document.createElement('canvas');board.width=1024;board.height=192
  const ctx=board.getContext('2d')
  ctx.fillStyle='#104447';ctx.fillRect(0,0,1024,192)
@@ -62,9 +62,7 @@ export function passages(T,s,fest){
  ctx.font='bold 88px sans-serif';ctx.textAlign='center';ctx.fillText('P   |   SEGWAY',512,128)
  const ink=new T.CanvasTexture(board);ink.colorSpace=T.SRGBColorSpace
  const sign=new T.Mesh(new T.PlaneGeometry(5.12,.96),new T.MeshBasicMaterial({map:ink}))
- sign.rotation.y=-Math.PI/2;sign.position.set(216.62,2.47,16);root.add(sign)
- slab(87.5,152,.364,39,8,.38,0xb8b5a9)
- slab(81,107,.365,8,82,.415,0xc5bfb4)
+ sign.rotation.y=-Math.PI/2;sign.position.set(216.62,2.47,42);root.add(sign)
  slab(156.125,0,1.75,52.25,14.4,1.55,cream)
  for(const k of [-1,1])slab(180.25,k*8.7,1.75,4,3,1.55,cream)
  slab(125.5,0,1.75,9,34,.89,cream)
@@ -104,12 +102,54 @@ export function passages(T,s,fest){
 }
 export function accessible(x,y){return pathSurface(x,y)&&unblocked(x,y)}
 
+// Roads and paths outside the campus, in real positions.
+function townPath(x,y){
+ const a=Math.abs(y)
+ const tx=x-3.8,ty=y+11.26   // town coordinates before the temple was set to its place on the satellite view
+ if(tx>=77&&tx<=85&&ty>=68&&ty<=160)return true
+ if(tx>=68&&tx<=106&&ty>=143&&ty<=161)return true
+ if(x>215&&x<239&&a<6.6)return true          // from the gate across both roads
+ if(southApproach(x,y,4.9,10.4))return true  // the two approach roads
+ if(x>=57&&x<=121&&a<4.17)return true
+ if(x>=121&&x<=218&&a<(x>=182&&x<=195?2.75:6.6))return true
+ if(x>76.5&&x<83.5&&a<52.55)return true
+ if(x>=-18.5&&x<=102.3&&a>48.7&&a<52.55)return true
+ if(x>=19&&x<=101&&a>46.22&&a<47.65)return true
+ if(x>73.5&&x<87.5&&a>44.4&&a<52.4)return true
+ if(x>=-17&&x<=10&&a>=16.3&&a<=17.9)return true
+ if(x>=-18.45&&x<=-15.5&&a<=52.4)return true
+ if(x>=-9&&x<=10&&a>=16&&a<=18)return true
+ if(x>59&&x<=80&&Math.abs(a-18)<1.36)return true
+ if(x>=66&&x<=75&&a>15.4&&a<20.5)return true
+ if(x>=101&&x<=128&&a>32.7&&a<36.3)return true
+ if(x>=124&&x<=128.4&&a>=32.6&&a<=36.4)return true
+ if(x>=123&&x<=128.9&&a<=34)return true
+ if(x>=131&&x<=145&&a<=16&&Math.hypot(x-130,y)<13.45)return true
+ if(x>=179&&x<182&&a<9)return true
+ if(x>=180&&x<=196&&a>=6.95&&a<=9)return true
+ if(x>=194&&x<=196.55&&a<=29.4)return true
+ if(x>=196&&x<205&&a>=29&&a<=31)return true
+ if(x>=199&&x<=215&&a<=10&&(a<4.2||Math.abs(x-207)>2))return true
+ // Parking loop and through aisles in the reference map frame
+ const X=.99756*tx+.06976*ty+133,Y=.99756*ty-.06976*tx-298
+ const u=.97782*X-.20944*Y,v=.20944*X+.97782*Y
+ if(tx>75&&tx<84&&ty>=144&&ty<=177)return true
+ if(u>=-222&&u<=240&&Math.abs(v)<=96){
+  if(Math.abs(Math.abs(v)-92)<4.5||Math.abs(u+218)<4||Math.abs(u-235)<5)return true
+  if(Math.abs(Math.abs(v)-73)<3.5&&u<235)return true
+  if([-207,-81,38,106,204].some(j=>Math.abs(j-u)<2.7)&&!(v< -77&&v> -87&&u<33&&u> -169))return true
+ }
+ return false
+}
 function pathSurface(x,y){
  const a=Math.abs(y),near=(X,Y,r)=>Math.hypot(x-X,a-Y)<r
  // R28: the parikrama is inside the temple, round the Garbhagriha (walls in inner.js).
  if(x>=-6.4&&x<=9.6&&a>=5.3&&a<=7.5)return true
  if(x>=-6.4&&x<=-4&&a<=7.5)return true
  if(stand(x,y))return true
+ if(x>=214&&x<=218.5&&y>=-47&&y<=6)return true   // from the gate to the e-rides
+ if(townPath(x,y))return true
+ if(x>150&&inCourt(y))x=back(x)
  if(x>=6.1&&x<=11.75&&a<11.85)return true
  if(x>=-.13&&x<10.1&&a<1.65)return true
  if(x>=122&&x<=131&&[14,20,26,32].some(j=>near(126,j,.73)))return false
@@ -139,42 +179,6 @@ function pathSurface(x,y){
  if(x>9.32&&x<11.67&&y>51&&y<80)return true
  if(x>6&&x<15&&y>=58&&y<80)return true
  if(y>=64&&y<=72&&x>=-24&&x<=134)return true
- if(x>=77&&x<=85&&y>=68&&y<=160)return true
- if(x>=68&&x<=106&&y>=143&&y<=161)return true
- if(x>=57&&x<=121&&a<4.17)return true
- if(x>=121&&x<=218&&a<(x>=182&&x<=195?2.75:6.6))return true
- if(x>76.5&&x<83.5&&a<52.55)return true
- if(x>=-18.5&&x<=102.3&&a>48.7&&a<52.55)return true
- if(x>=19&&x<=101&&a>46.22&&a<47.65)return true
- if(x>73.5&&x<87.5&&a>44.4&&a<52.4)return true
- if(x>=-17&&x<=10&&a>=16.3&&a<=17.9)return true
- if(x>=-18.45&&x<=-15.5&&a<=52.4)return true
- if(x>=-9&&x<=10&&a>=16&&a<=18)return true
- if(x>59&&x<=80&&Math.abs(a-18)<1.36)return true
- if(x>=66&&x<=75&&a>15.4&&a<20.5)return true
- if(x>=101&&x<=128&&a>32.7&&a<36.3)return true
- if(x>=124&&x<=128.4&&a>=32.6&&a<=36.4)return true
- if(x>=123&&x<=128.9&&a<=34)return true
- if(x>=131&&x<=145&&a<=16&&Math.hypot(x-130,y)<13.45)return true
- if(x>=179&&x<182&&a<9)return true
- if(x>=180&&x<=196&&a>=6.95&&a<=9)return true
- if(x>=194&&x<=196.55&&a<=29.4)return true
- if(x>=196&&x<205&&a>=29&&a<=31)return true
- if(x>=199&&x<=215&&a<=10&&(a<4.2||Math.abs(x-207)>2))return true
- if(y>=-56&&y<=5&&Math.abs(Math.abs(x-207)-6)<3)return true
- if(x>=102&&y>5)for(let k of [-6,6]){
-  if(Math.abs(Math.hypot((x-102)/(105+k),(y-5)/(147+k))-1)<.019)return true
- }
- if(x>=79&&x<=102&&Math.abs(Math.abs(y-152)-6)<3)return true
- // Parking loop and through aisles in the reference map frame
- const X=.99756*x+.06976*y+133,Y=.99756*y-.06976*x-298
- const u=.97782*X-.20944*Y,v=.20944*X+.97782*Y
- if(x>75&&x<84&&y>=144&&y<=177)return true
- if(u>=-222&&u<=240&&Math.abs(v)<=96){
-  if(Math.abs(Math.abs(v)-92)<4.5||Math.abs(u+218)<4||Math.abs(u-235)<5)return true
-  if(Math.abs(Math.abs(v)-73)<3.5&&u<235)return true
-  if([-207,-81,38,106,204].some(j=>Math.abs(j-u)<2.7)&&!(v< -77&&v> -87&&u<33&&u> -169))return true
- }
  return false
 }
 // Half-metre flood fill for the two-way path network. Cache the next turn toward the mandap.

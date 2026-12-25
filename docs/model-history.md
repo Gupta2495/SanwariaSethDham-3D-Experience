@@ -247,3 +247,19 @@ Compared with public Google Maps and web photographs and one photograph from the
 - Viewpoint menu: indexes had been wrong since R25 and are corrected.
 - `artwork/model/rework28.py` removes the replaced boxes from `town.json`; run it after `town.py`. Asset versions ?r40.
 - Town (second pass, 25 Dec): the invented houses, lanes and fields are gone. 1,245 buildings and the streets come from Overture Maps open data (`reference/context/town28_open.json`), shifted by (-4, +4) m to match the measured dharamshalas. Greenery, bare ground and 1,855 trees follow satellite views as broad classes (`land28.json`, `web/land.png`, `web/trees.json`). Added: the canal and its covered part, the northern drain, the southern stream and pond, the water show amphitheatre, the tent hall by the pond, the real bus stand. Generator: `town28.py`, after `town.py` and `rework28.py`. **Estimated:** all heights, storeys, wall colours, doors and windows, and the amphitheatre's tiers.
+
+## R29 (25 Dec 2026)
+From the owner's answers on eight map sections. His word wins over the satellite view, which shows many temporary covers.
+- Position: the temple moved 11.5 m north and 3 m west relative to the town (satellite comparison of four campus corners and the main axis). The real campus is about 8 % longer east to west than the model; R30 corrects the gate.
+- Roads: continuous carriageways with joints, dusty edges and real junctions, 7 cm above the ground. Removed: invented houses, the old curved path and yard slabs (GLB ids 2475-2493, 2495-2498) that lay over the roads. Added: the main road north of the New Dharamshala. The lane inside the south boundary wall is gone.
+- The dark strip between parking and market is a two-way road, not a canal. Removed as temporary: queue bridges and dark roofs, market cloths, the white canopy at the west parking, blue roofs. The approach is two ground-level roads with plants between; the white curved canopies stay.
+- Market: three long rows with shops on both sides. New Bhojanshala with its gate on the Toran road. Public facilities in the middle of the parking shops. Nand Niketan's gate and shops on the west. New Dharamshala entrance on the north, garden courts, campus walls.
+- A vehicle road behind and south of the temple; brighter 2-3 floor houses; paver blocks at VIP and west parking, with grass in part; parking wall with a small gate; green plot; two-wheeler parking.
+- **Estimated:** Bhojanshala height and front, house heights, colours and windows, amphitheatre tiers, road widths, small lanes missing from open map data.
+- Asset versions ?r41.
+
+## R30 (25 Dec 2026)
+Compared with public photographs (viewed only, none stored) after the owner said the temple's second floor is not its real height.
+- Upper storey: in side photographs the wings and rear mandap have a second storey about 1.2-1.3 times the ground storey, and the front mandap about 0.65-0.7. The model had 3.3 m everywhere; it is now 7.6 m on the wings and rear mandap and 4.3 m on the front mandap, with a wall where the two roofs meet. The two side spires stand 3.2 m higher. The main shikhar keeps its height. Heights come from photo proportions, not a survey: allow about 10-15 %.
+- Main gate: 13 m further out, with a longer covered way, as on the satellite view. The canopies stop short of the gate stairs. The e-rides stand is now south of the gate.
+- New Bhojanshala: pink front, maroon band and name board after a public photograph. Its height is still an estimate.

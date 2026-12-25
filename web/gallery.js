@@ -1,4 +1,5 @@
-import {galleryLayout} from './collision.js?r40'
+import {out} from './measure.js?r41'
+import {galleryLayout} from './collision.js?r41'
 import * as T from './three.module.min.js'
 // Repeating gallery bays with original painted flute and peacock motifs.
 export function gallery(scene,fest,render){
@@ -42,7 +43,7 @@ export function gallery(scene,fest,render){
   for(const [z,w,h] of [[1.84,1.7,.18],[2.02,1.48,.18],[top-.17,1.95,.34]])box(x,y,z,w*r,w*r,h,blush)
  }
  // Four transverse supports per bay leave the central procession line clear.
- for(const x of [146,150,154,158,162,166,170,174,178,181]){
+ for(const x of [146,150,154,158,162,166,170,174,178,181].map(out)){
   for(const y of [-7.48,-2.55,2.55,7.48])pier(x,y,6.07,.55)
   box(x,0,5.98,.28,15.84,.18,blush)
  }
